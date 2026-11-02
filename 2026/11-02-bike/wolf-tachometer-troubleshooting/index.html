@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans">
+    <head>
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+  <script
+    async
+    src="https://www.googletagmanager.com/gtag/js?id=UA-106752702-1"
+  ></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+    gtag("js", new Date());
+    gtag("config", "UA-106752702-1");
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <meta itemprop="name" content="Chris's Blog" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta
+    itemprop="image"
+    content="https://avatars1.githubusercontent.com/u/1825852?v=3&s=460"
+  />
+  <link rel="canonical" href="https://dwatow.github.io/2026/11-02-bike/wolf-tachometer-troubleshooting/"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Josefin+Sans:ital,wght@0,100;0,200;0,300;0,400;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap"
+    rel="stylesheet"
+  />
+  <meta name="description" content="¶野狼大燈閃爍、轉速表指針亂飄  車況：改過三相發電、直流 CDI、三相整流，今年剛換內仁。  先講結果：CDI 轉速訊號線的 pin 鬆脫 + 點火線圈的接地螺絲鬆掉。 什麼零件都沒換，裝好、鎖緊就好了。 不過找到之前繞了一大圈，還燒了一顆保險絲…QQ 所以把過程記下來，下次再發生可以照著查。 ¶症狀 某天回家，發現車燈照在牆上的亮度會閃爍。 之後有一陣子沒騎，再騎的時候轉速表指針開始亂飄 (很">
+<meta property="og:type" content="article">
+<meta property="og:title" content="野狼大燈閃爍、轉速表指針亂飄">
+<meta property="og:url" content="https://dwatow.github.io/2026/11-02-bike/wolf-tachometer-troubleshooting/index.html">
+<meta property="og:site_name" content="《Chris 技術筆記》">
+<meta property="og:description" content="¶野狼大燈閃爍、轉速表指針亂飄  車況：改過三相發電、直流 CDI、三相整流，今年剛換內仁。  先講結果：CDI 轉速訊號線的 pin 鬆脫 + 點火線圈的接地螺絲鬆掉。 什麼零件都沒換，裝好、鎖緊就好了。 不過找到之前繞了一大圈，還燒了一顆保險絲…QQ 所以把過程記下來，下次再發生可以照著查。 ¶症狀 某天回家，發現車燈照在牆上的亮度會閃爍。 之後有一陣子沒騎，再騎的時候轉速表指針開始亂飄 (很">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-11-02T15:56:09.000Z">
+<meta property="article:modified_time" content="2026-11-02T16:20:34.629Z">
+<meta property="article:author" content="Chris">
+<meta property="article:tag" content="狼記事">
+<meta property="article:tag" content="野狼">
+<meta property="article:tag" content="轉速表">
+<meta property="article:tag" content="故障排除">
+<meta name="twitter:card" content="summary">
+  <title>
+    野狼大燈閃爍、轉速表指針亂飄 - 《Chris 技術筆記》
+  </title>
+  <meta
+    name="viewport"
+    content="width=device-width,minimum-scale=1,initial-scale=1"
+  />
+  <script
+    defer
+    src="https://cdn.bootcdn.net/ajax/libs/raphael/2.3.0/raphael.min.js"
+  ></script>
+  
+<link rel="stylesheet" href="//cdn.jsdelivr.net/npm/prismjs@1/themes/prism.min.css">
+
+  
+<link rel="stylesheet" href="//cdn.jsdelivr.net/npm/prismjs@1/plugins/line-numbers/prism-line-numbers.min.css">
+
+  
+<link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/KaTeX/0.5.1/katex.min.css">
+
+  
+<link rel="stylesheet" href="/css/style.css">
+
+<meta name="generator" content="Hexo 5.4.2"></head>
+
+<body>
+    <div class="Shell">
+        <aside class='SideBar'>
+    <canvas id="ixbg" width="100%" height="100%"></canvas>
+    <section class='avatar' style="background-image: linear-gradient(to bottom, #1e5799 0%, #f8f8f8 100%)">
+    </section>
+    <a href="/" style="display: block;">
+        <div class='av-pic' style="background-image: url(/assets/head.svg)"></div>
+    </a>
+    <section class='menu'>
+        <div><a href="/">《Chris 技術筆記》</a></div>
+        
+            <div>設計 × 研究 × 程式</div>
+        
+        <ul>
+          
+            <a href="/archives/" class="Btn">
+              <li>Posts</li>
+            </a>
+          
+            <a href="/categories/" class="Btn">
+              <li>Categories</li>
+            </a>
+          
+            <a href="/categories/前端新手村/" class="Btn">
+              <li>Novice F2E</li>
+            </a>
+          
+            <a href="/categories/可不可以不要寫糙-code/" class="Btn">
+              <li>No Spag</li>
+            </a>
+          
+            <a href="/categories/完美-Camp-進化論/" class="Btn">
+              <li>WebCamp Evo</li>
+            </a>
+          
+            <a href="/categories/Vue-js-進階心法/" class="Btn">
+              <li>Vue Mind</li>
+            </a>
+          
+            <a href="/about/" class="Btn">
+              <li>Works</li>
+            </a>
+          
+        </ul>
+    </section>
+    <section class="media">
+        
+            
+                <a href="https://github.com/dwatow" target="_blank">
+                    <i class="fab fa-sm fa-github-alt"></i>
+                </a>
+            
+        
+            
+                <a href="https://www.facebook.com/dwatow" target="_blank">
+                    <i class="fab fa-sm fa-facebook-f"></i>
+                </a>
+            
+        
+            
+                <a href="https://www.linkedin.com/in/chris-wang-604469107" target="_blank">
+                    <i class="fab fa-sm fa-linkedin-in"></i>
+                </a>
+            
+        
+    </section>
+</aside>
+
+        <div class="container">
+            <div data-pager-shell>
+                <div>
+  <article class='ContentView'>
+    <header class='PageTitle'>
+        <h1>野狼大燈閃爍、轉速表指針亂飄</h1>
+    </header>
+    <section>
+    
+  <div id="toc" class="toc-article">
+    <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%87%8E%E7%8B%BC%E5%A4%A7%E7%87%88%E9%96%83%E7%88%8D-%E8%BD%89%E9%80%9F%E8%A1%A8%E6%8C%87%E9%87%9D%E4%BA%82%E9%A3%84"><span class="toc-text">野狼大燈閃爍、轉速表指針亂飄</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%97%87%E7%8B%80"><span class="toc-text">症狀</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%87%B7%E7%96%91%E7%9A%84%E6%96%B9%E5%90%91"><span class="toc-text">懷疑的方向</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8B%BF%E4%B8%89%E7%94%A8%E9%9B%BB%E9%8C%B6%E9%96%8B%E5%A7%8B%E9%87%8F"><span class="toc-text">拿三用電錶開始量</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%87%8F%E9%9B%BB%E7%93%B6%E9%9B%BB%E5%A3%93"><span class="toc-text">量電瓶電壓</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%86%84%E7%81%AB%E9%87%8F%E4%B8%89%E7%9B%B8%E7%B7%9A%E5%9C%88"><span class="toc-text">熄火量三相線圈</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%AD%E9%96%93%E7%99%BC%E7%8F%BE%E7%9A%84%E5%85%A9%E5%80%8B%E5%95%8F%E9%A1%8C"><span class="toc-text">中間發現的兩個問題</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%99%BC%E5%8B%95%E9%87%8F%E4%B8%89%E7%9B%B8%E8%BC%B8%E5%87%BA-%E7%A9%BA%E8%BC%89"><span class="toc-text">發動量三相輸出 (空載)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%A5%E5%9B%9E%E6%95%B4%E6%B5%81%E5%99%A8-%E5%86%8D%E9%87%8F%E9%9B%BB%E7%93%B6"><span class="toc-text">接回整流器，再量電瓶</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%BE%E5%88%B0%E5%95%8F%E9%A1%8C"><span class="toc-text">找到問題</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%92%E6%9B%B2%EF%BC%9A%E7%87%92%E4%BA%86%E4%B8%80%E9%A1%86%E4%BF%9D%E9%9A%AA%E7%B5%B2"><span class="toc-text">插曲：燒了一顆保險絲</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B9%8B%E5%BE%8C%E8%A6%81%E6%B3%A8%E6%84%8F%E7%9A%84"><span class="toc-text">之後要注意的</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BF%83%E5%BE%97"><span class="toc-text">心得</span></a></li></ol></li></ol>
+  </div>
+
+
+    <h1 id="野狼大燈閃爍-轉速表指針亂飄"><a class="header-anchor" href="#野狼大燈閃爍-轉速表指針亂飄">¶</a>野狼大燈閃爍、轉速表指針亂飄</h1>
+<blockquote>
+<p>車況：改過<a href="/2021/09-05-bike/three-phase-generation/">三相發電</a>、<a href="/2023/12-29-bike/dc-cdi-and-coil/">直流 CDI</a>、<a href="/2024/08-07-bike/three-phase-rectifier/">三相整流</a>，今年剛換內仁。</p>
+</blockquote>
+<p>先講結果：<strong>CDI 轉速訊號線的 pin 鬆脫 + 點火線圈的接地螺絲鬆掉</strong>。<br>
+什麼零件都沒換，裝好、鎖緊就好了。</p>
+<p>不過找到之前繞了一大圈，還燒了一顆保險絲…QQ<br>
+所以把過程記下來，下次再發生可以照著查。</p>
+<h2 id="症狀"><a class="header-anchor" href="#症狀">¶</a>症狀</h2>
+<p>某天回家，發現車燈照在牆上的亮度會閃爍。<br>
+之後有一陣子沒騎，再騎的時候轉速表指針開始亂飄 (很像電瓶沒電的樣子)。</p>
+<p>接下來發生的事情照順序是這樣</p>
+<ol>
+<li>回家用充電器充電瓶，還是一樣飄</li>
+<li>熄火後再發動，變得不好發動</li>
+<li>到車行換新電瓶，可以發動了，但指針還是飄</li>
+<li>開燈會飄。白天不開大燈，只踩煞車或打方向燈也會飄</li>
+</ol>
+<p>另外，前陣子有拆裝過後方向燈與尾燈，燈都能正常亮。<br>
+(最近動過什麼很重要，很多問題都是動過之後才出現的)</p>
+<h2 id="懷疑的方向"><a class="header-anchor" href="#懷疑的方向">¶</a>懷疑的方向</h2>
+<p><strong>一用電就飄</strong></p>
+<p>轉速表要有穩定的電源、接地和轉速訊號才會準。<br>
+踩煞車、打方向燈會瞬間吃掉幾安培的電，如果哪裡接觸不良，電壓就會掉下來，或是接地電位跟著飄，指針就亂跳。</p>
+<p><strong>燈會亮，不代表線有接好</strong></p>
+<p>燈泡只要找得到一條路回到電瓶負極就會亮，不一定是原本設計的那條。<br>
+後燈組的接地沒接好的話，電流可能繞車架、其他燈泡回去。如果剛好繞到跟轉速表共用的接地，一踩煞車，轉速表就被影響。<br>
+剛好又拆裝過後燈組，所以這裡很可疑。</p>
+<p><strong>電瓶突然沒電、難發動</strong></p>
+<p>電瓶通常是慢慢老化，突然沒力就要懷疑充電系統。<br>
+而且直流點火是吃電瓶的電，電壓一掉，點火和轉速訊號都會受影響。充電系統有問題的話，換了新電瓶也會再被拖垮。</p>
+<p>所以列出來大概是這幾個</p>
+<ul>
+<li>後燈組接地或接頭沒接好</li>
+<li>充電系統 (三相線圈、整流器) 異常</li>
+<li>其他接地或接頭鬆動</li>
+<li>轉速表本體或訊號線 (其他都排除了才考慮)</li>
+</ul>
+<h2 id="拿三用電錶開始量"><a class="header-anchor" href="#拿三用電錶開始量">¶</a>拿三用電錶開始量</h2>
+<p>原則是先做簡單、不花錢、一次可以排除最多可能的檢查。</p>
+<h3 id="量電瓶電壓"><a class="header-anchor" href="#量電瓶電壓">¶</a>量電瓶電壓</h3>
+<p>在電瓶正負極量 DC 電壓</p>
+<table>
+<thead>
+<tr>
+<th>狀態</th>
+<th>量測值</th>
+<th>正常參考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>熄火</td>
+<td>12.71V</td>
+<td>約 12.6–12.8V</td>
+</tr>
+<tr>
+<td>怠速</td>
+<td>12.3V，緩緩升到 13.2V</td>
+<td>略高於熄火電壓</td>
+</tr>
+<tr>
+<td>拉轉速</td>
+<td>不影響緩升趨勢</td>
+<td>約 13.8–14.5V</td>
+</tr>
+<tr>
+<td>重新發動＋開大燈</td>
+<td>12.7V</td>
+<td>不應明顯下降</td>
+</tr>
+<tr>
+<td>煞車燈</td>
+<td>緩升到 13V</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>方向燈</td>
+<td>緩升到 13.2V</td>
+<td>同上</td>
+</tr>
+</tbody>
+</table>
+<p>拉轉速電壓也上不去，最高大概 13.2V，充電偏弱。<br>
+那問題可能在發電端 (三相線圈)，或是整流端 (整流器、線路、接地)。</p>
+<h3 id="熄火量三相線圈"><a class="header-anchor" href="#熄火量三相線圈">¶</a>熄火量三相線圈</h3>
+<p>拔開三相線圈和整流器之間的接頭</p>
+<ul>
+<li>三條黃線兩兩之間的電阻：三組都大約 1.2Ω，數值一致</li>
+<li>每條黃線對車架：OL (無限大)</li>
+</ul>
+<p>線圈沒有斷，也沒有短路到車架。</p>
+<blockquote>
+<p>電阻正常只代表線圈有通。磁鐵退磁或匝間短路不一定量得出來，還是要發動量實際輸出。</p>
+</blockquote>
+<h3 id="中間發現的兩個問題"><a class="header-anchor" href="#中間發現的兩個問題">¶</a>中間發現的兩個問題</h3>
+<p><strong>CDI 轉速訊號線的 pin 鬆脫</strong></p>
+<p>拆的過程中，發現 CDI 接頭的 pin 從空中接頭裡鬆脫了。<br>
+把卡榫修好裝回去，整車鎖回去試…還是一樣。<br>
+指針好像有比較穩一點，但還是會飄，而且電瓶確實沒有在充電。</p>
+<p><strong>電瓶架壓到三相輸出線</strong></p>
+<p>上次給電機專門的車行修內仁的時候，師傅幫我重新焊線再鎖回去，結果電瓶架鎖回去的時候壓到了三相的輸出線。<br>
+還好線還沒被壓破皮，就趁這次重新整理、焊好，用熱縮套管包起來。<br>
+整車鎖回去試…還是一樣。</p>
+<h3 id="發動量三相輸出-空載"><a class="header-anchor" href="#發動量三相輸出-空載">¶</a>發動量三相輸出 (空載)</h3>
+<p>發動之後拔開接頭，三相都量完就熄火，量的過程中不要接回去。<br>
+電錶切到 AC 電壓檔，量三條黃線兩兩之間</p>
+<table>
+<thead>
+<tr>
+<th>轉速</th>
+<th>量測值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>怠速</td>
+<td>約 24–25V AC，三組相近</td>
+</tr>
+<tr>
+<td>3000–5000 rpm</td>
+<td>升到約 50V AC</td>
+</tr>
+</tbody>
+</table>
+<p>三組差不多，也有隨轉速上升，發電機是好的。</p>
+<blockquote>
+<p>空載電壓比較高，不要用手碰端子，量完先熄火再接回去。<br>
+接著整流器的狀態下量發電機輸出，量不出什麼東西，所以才要拔開量。</p>
+</blockquote>
+<h3 id="接回整流器-再量電瓶"><a class="header-anchor" href="#接回整流器-再量電瓶">¶</a>接回整流器，再量電瓶</h3>
+<p>全部接回去，發動後量電瓶正負極</p>
+<ul>
+<li>怠速：約 12.5V</li>
+<li>催油門：13V 以上</li>
+</ul>
+<p>本來接下來要查整流器的輸出、接地壓降和 AC 漣波。<br>
+但在騎的過程中，發現<strong>龍頭附近的主線組拉一拉，轉速表會短暫恢復正常</strong>。<br>
+這就很像哪裡接觸不良了。</p>
+<h2 id="找到問題"><a class="header-anchor" href="#找到問題">¶</a>找到問題</h2>
+<p>檢查整流器的時候，發現<strong>點火線圈的接地螺絲鬆了</strong>。</p>
+<p>鎖回去試騎，一切正常！</p>
+<p>所以最後是 CDI 訊號線的 pin 和點火線圈的接地，兩個地方裝好、鎖緊就好了，什麼零件都沒換。</p>
+<h3 id="插曲：燒了一顆保險絲"><a class="header-anchor" href="#插曲：燒了一顆保險絲">¶</a>插曲：燒了一顆保險絲</h3>
+<p>查整流器的時候，本來想換上之前用過的那顆三相整流器比較看看。<br>
+但之前車行維修的時候，有把 pin define 改掉 (配合新內仁的接頭)，我以為沒變就直接接上去發動…<br>
+結果交流接到直流、直流接到其中兩相交流，15A 保險絲直接燒斷。</p>
+<p>還好手邊有庫存可以換，之後就不敢再拿這顆整流器來測了。</p>
+<h2 id="之後要注意的"><a class="header-anchor" href="#之後要注意的">¶</a>之後要注意的</h2>
+<ul>
+<li><strong>鬆脫的 pin</strong>：端子夾片撐開了，用小起子把卡榫壓回去，或換新端子重新壓。插好之後拉拉看，拉不出來才算好，再用束帶固定，避免震動又鬆掉。</li>
+<li><strong>點火線圈接地</strong>：接觸面磨乾淨，鏽和漆去掉再鎖，可以加彈簧墊片防鬆。</li>
+<li><strong>充電電壓</strong>：拉到 3000–5000 轉，電瓶端應該要有 13.8–14.5V。如果一直停在 13V 出頭，還是要回頭查整流器，不然電瓶長期充不飽。</li>
+</ul>
+<p>如果指針又飄，下次照這個順序查</p>
+<ol>
+<li>先查鬆脫的地方：轉速訊號線 pin、點火線圈接地、後燈組接地 (不用錢，又最有可能)</li>
+<li>再看充電電壓：高轉上不到 13.8V，就檢查或換整流器</li>
+<li>接點都牢、電壓也正常還是飄，才懷疑轉速表本體</li>
+</ol>
+<h2 id="心得"><a class="header-anchor" href="#心得">¶</a>心得</h2>
+<p>這次繞了一大圈，從電瓶、發電機一路查到整流器，結果是兩個鬆掉的接點。<br>
+很多電系問題不是零件壞掉，而是接點鬆了。<br>
+換零件之前，先把相關的接頭和接地都檢查一遍，可以省下不少錢。(還有保險絲)</p>
+<p>這次用到的工具</p>
+<ul>
+<li>三用電錶 (DC 電壓、AC 電壓、電阻檔)</li>
+<li>細探針 (從接頭背面量)</li>
+<li>起子、扳手</li>
+<li>絕緣膠帶、束帶</li>
+</ul>
+
+    
+    </section>
+    
+        <div class="fb-like" data-share="true" data-width="450" data-show-faces="true"></div>
+        <section class='ArticleMeta'>
+            <div>
+                發表於&nbsp;
+                <time datetime="2026-11-02T15:56:09.000Z" itemprop="datePublished">
+              2026-11-02
+            </time>
+            </div>
+            
+                <div>
+                    tags:
+                    
+  <li class="meta-text">
+  { <a href="/tags/%E7%8B%BC%E8%A8%98%E4%BA%8B/">狼記事</a> }
+  </li>
+
+  <li class="meta-text">
+  { <a href="/tags/%E9%87%8E%E7%8B%BC/">野狼</a> }
+  </li>
+
+  <li class="meta-text">
+  { <a href="/tags/%E8%BD%89%E9%80%9F%E8%A1%A8/">轉速表</a> }
+  </li>
+
+  <li class="meta-text">
+  { <a href="/tags/%E6%95%85%E9%9A%9C%E6%8E%92%E9%99%A4/">故障排除</a> }
+  </li>
+
+
+                </div>
+            
+        </section>
+    
+</article>
+
+  <section id="comment">
+  <script src="https://utteranc.es/client.js" repo="dwatow/dwatow.github.io" issue-term="title" label="utteranc"
+    theme="github-light" crossorigin="anonymous" async>
+  </script>
+</section>
+</div>
+
+                <footer>
+    <div>© 2017 - 2026 Chris </div>
+    <div>
+    Powered by Hexo
+    </div>
+</footer>
+
+            </div>
+        </div>
+    </div>
+    <script defer src="https://use.fontawesome.com/releases/v5.0.9/js/all.js" integrity="sha384-8iPTk2s/jMVj81dnzb/iFR2sdA7u06vHJyyLlAd4snFpCl/SnyUjRrbdJsw1pGIl" crossorigin="anonymous"></script>
+    <script src="//cdn.jsdelivr.net/npm/prismjs@1/components/prism-core.min.js"></script>
+    <script src="//cdn.jsdelivr.net/npm/prismjs@1/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script src="//cdn.jsdelivr.net/npm/prismjs@1/plugins/line-numbers/prism-line-numbers.min.js"></script>
+    
+<script src="/js/ixbg/ixbg.js"></script>
+
+    
+<script src="/js/scrollTop.js"></script>
+
+</body>
+</html>
