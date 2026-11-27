@@ -142,314 +142,305 @@
         </header>
         
             
-                <li>本文永久連結: <a href="https://dwatow.github.io/2023/07-27-raspberry-pi/create-table/">https://dwatow.github.io/2023/07-27-raspberry-pi/create-table/</a></li>
+                <li>本文永久連結: <a href="https://dwatow.github.io/2023/07-28-raspberry-pi/foreign-key/">https://dwatow.github.io/2023/07-28-raspberry-pi/foreign-key/</a></li>
                 <li>
                     <article class='ContentView'>
     <header class='PageTitle'>
-        <h1>Raspberry Pi 4 的後端修鍊 (2) - 建立資料表</h1>
+        <h1>Raspberry Pi 4 的後端修鍊 (3) - foreign key</h1>
     </header>
     <section>
     
   <div id="toc" class="toc-article">
-    <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#raspberry-pi-4-%E7%9A%84%E5%BE%8C%E7%AB%AF%E4%BF%AE%E9%8D%8A-2-%E5%BB%BA%E7%AB%8B%E8%B3%87%E6%96%99%E8%A1%A8"><span class="toc-text">Raspberry Pi 4 的後端修鍊 (2) - 建立資料表</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%81%B8%E7%94%A8-mariadb"><span class="toc-text">選用 MariaDB</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B3%87%E6%96%99%E5%BA%AB%E8%A8%AD%E8%A8%88"><span class="toc-text">資料庫設計</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E8%80%85%E7%99%BB%E5%85%A5"><span class="toc-text">使用者登入</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%99%BB%E5%85%A5%E7%9A%84%E5%AE%89%E5%85%A8%E6%80%A7%E5%95%8F%E9%A1%8C"><span class="toc-text">登入的安全性問題</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%B0%E5%A2%9E%E8%B3%87%E6%96%99%E5%BA%AB"><span class="toc-text">新增資料庫</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9B%A2%E9%96%8B-mycli-%E7%9A%84%E7%92%B0%E5%A2%83"><span class="toc-text">離開 mycli 的環境</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%B0%E5%A2%9E%E8%B3%87%E6%96%99%E8%A1%A8"><span class="toc-text">新增資料表[1]</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9C%8B%E8%B3%87%E6%96%99%E8%A1%A8"><span class="toc-text">看資料表[2]</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%AA%E9%99%A4%E8%B3%87%E6%96%99%E8%A1%A8"><span class="toc-text">刪除資料表[3]</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%87%8D%E6%96%B0%E5%86%8D%E6%96%B0%E5%A2%9E%E8%B3%87%E6%96%99%E8%A1%A8"><span class="toc-text">重新再新增資料表</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#sql-%E5%B0%8F%E9%87%8D%E9%BB%9E"><span class="toc-text">SQL 小重點</span></a></li></ol></li></ol></li></ol>
+    <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#raspberry-pi-4-%E7%9A%84%E5%BE%8C%E7%AB%AF%E4%BF%AE%E9%8D%8A-3-foreign-key"><span class="toc-text">Raspberry Pi 4 的後端修鍊 (3) - foreign key</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A2%9E%E5%8A%A0%E4%B8%80%E5%80%8B%E6%9C%89-foreign-key-%E7%9A%84%E8%B3%87%E6%96%99%E8%A1%A8"><span class="toc-text">增加一個有 foreign key 的資料表[1]</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%80%E8%80%85-%E8%B3%87%E6%96%99%E8%A1%A8"><span class="toc-text">「讀者」資料表</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%B6%93%E9%81%8E%E5%AF%A6%E6%B8%AC"><span class="toc-text">經過實測</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#on-delect-%E5%92%8C-on-update-%E7%9A%84%E5%9B%9B%E7%A8%AE%E6%A8%A1%E5%BC%8F"><span class="toc-text">ON DELECT 和 ON UPDATE 的四種模式[2][3]</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%B6%93%E9%81%8E%E5%AF%A6%E6%B8%AC-v2"><span class="toc-text">經過實測</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%87%BA%E7%89%88%E7%A4%BE-%E8%B3%87%E6%96%99%E8%A1%A8"><span class="toc-text">「出版社」資料表</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%9C%E8%80%85-%E8%B3%87%E6%96%99%E8%A1%A8"><span class="toc-text">「作者」資料表</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9B%B8%E7%B1%8D-%E8%B3%87%E6%96%99%E8%A1%A8"><span class="toc-text">「書籍」資料表</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%A6%E9%AB%94%E6%9B%B8-%E8%B3%87%E6%96%99%E8%A1%A8"><span class="toc-text">「實體書」資料表</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9B%B8%E8%A9%95-%E8%B3%87%E6%96%99%E8%A1%A8"><span class="toc-text">「書評」資料表</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%80%9F%E6%9B%B8%E5%96%AE-%E8%B3%87%E6%96%99%E8%A1%A8"><span class="toc-text">「借書單」資料表</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BB%BA%E7%AB%8B-migration"><span class="toc-text">建立 migration</span></a></li></ol></li></ol>
   </div>
 
 
-    <h1 id="raspberry-pi-4-的後端修鍊-2-建立資料表"><a class="header-anchor" href="#raspberry-pi-4-的後端修鍊-2-建立資料表">¶</a>Raspberry Pi 4 的後端修鍊 (2) - 建立資料表</h1>
-<h2 id="選用-mariadb"><a class="header-anchor" href="#選用-mariadb">¶</a>選用 MariaDB</h2>
-<p>MariaDB 是一種資料庫系統，也是一個資料庫是一個伺服器，可以使用。MariaDB 一開始開發出來和 MySQL 相容，依相容性來考量選擇它。</p>
-<h2 id="資料庫設計"><a class="header-anchor" href="#資料庫設計">¶</a>資料庫設計</h2>
-<p>因為目前還只是要練習，所以先將資料庫設計給做好。<br>
-之後就以「實現這個設計」來學習需要的技術。</p>
-<div id="graphviz-0"></div>
-<h2 id="使用者登入"><a class="header-anchor" href="#使用者登入">¶</a>使用者登入</h2>
-<p>使用 mycli，用法和 <code>mysql</code>/<code>mariadb</code> 一樣</p>
-<pre class="language-shell" data-language="shell"><code class="language-shell">mycli -u &lt;user&gt; -h &lt;host&gt; -p &lt;password&gt; &lt;database name&gt;</code></pre>
-<ul>
-<li><code>-u (user)</code>: 帳號</li>
-<li><code>-p (password)</code>: 密碼 (空值: 提示輸入)</li>
-<li><code>-h (host)</code>: 主機位址或IP (遠端主機必填)</li>
-<li><code>database name</code>: 指定登入就使用的資料庫(在此沒有指定)</li>
-</ul>
-<h3 id="登入的安全性問題"><a class="header-anchor" href="#登入的安全性問題">¶</a>登入的安全性問題</h3>
-<p>使用 <code>$ mycli -u &lt;user&gt;</code> 的話，會透過問答方式輸入密碼，避免密碼留在指令紀錄上，使用 history 可以查得到</p>
-<pre class="language-shell" data-language="shell"><code class="language-shell">$ mycli -u admin
-Connecting to socket &#x2F;var&#x2F;run&#x2F;mysqld&#x2F;mysqld.sock, owned by user mysql
-Password: 
-MariaDB 10.5.19
-mycli 1.26.1
-Home: http:&#x2F;&#x2F;mycli.net
-Bug tracker: https:&#x2F;&#x2F;github.com&#x2F;dbcli&#x2F;mycli&#x2F;issues
-Thanks to the contributor - Roland Walker
-MariaDB admin@(none):(none)&gt;</code></pre>
-<p>使用管理者權限進入 <code>my-cli</code></p>
-<pre class="language-shell" data-language="shell"><code class="language-shell">$ mycli -u root
-MariaDB root@(none):(none)&gt;</code></pre>
-<blockquote>
-<p>在此尚未有資料庫要指定，所以就保持空白就好。</p>
-</blockquote>
-<h2 id="新增資料庫"><a class="header-anchor" href="#新增資料庫">¶</a>新增資料庫</h2>
-<pre class="language-sql" data-language="sql"><code class="language-sql">MariaDB root@(none):(none)&gt; CREATE DATABASE good_ideas_lib
-Query OK, 1 row affected
-Time: 0.002s</code></pre>
-<p>可以在資料來看見 good_ideas_lib 的檔案出現</p>
-<pre class="language-bash" data-language="bash"><code class="language-bash">&#x2F;var&#x2F;lib&#x2F;mysql $ ls -l
-總用量 122932
--rw-rw---- 1 mysql mysql     24576  7月 12 16:53 aria_log.00000001
--rw-rw---- 1 mysql mysql        52  7月  7 08:17 aria_log_control
--rw-r--r-- 1 root  root          0  6月 28 15:57 debian-10.5.flag
-drwx------ 2 mysql mysql      4096  7月 12 16:48 good_ideas_lib
--rw-rw---- 1 mysql mysql       972  6月 28 15:57 ib_buffer_pool
--rw-rw---- 1 mysql mysql  12582912  6月 28 15:57 ibdata1
--rw-rw---- 1 mysql mysql 100663296  7月  7 19:27 ib_logfile0
--rw-rw---- 1 mysql mysql  12582912  7月  7 19:27 ibtmp1
--rw-rw---- 1 mysql mysql         0  6月 28 15:58 multi-master.info
-drwx------ 2 mysql mysql      4096  6月 28 15:57 mysql
--rw-r--r-- 1 root  root         15  6月 28 15:57 mysql_upgrade_info
-drwx------ 2 mysql mysql      4096  6月 28 15:57 performance_schema</code></pre>
-<p>用系統管理員可以進去看這個資料夾，新增了一個檔案 <code>db.opt</code></p>
-<pre class="language-bash" data-language="bash"><code class="language-bash">&#x2F;var&#x2F;lib&#x2F;mysql&#x2F;good_ideas_lib# ls
-db.opt</code></pre>
-<p>回到 mycli 指定帳號給資料庫</p>
-<pre class="language-sql" data-language="sql"><code class="language-sql">GRANT ALL PRIVILEGES ON good_ideas_lib.* TO &#39;admin&#39;@&#39;localhost&#39;</code></pre>
-<pre class="language-shell" data-language="shell"><code class="language-shell">Query OK, 0 rows affected
-Time: 0.009s</code></pre>
-<h3 id="離開-mycli-的環境"><a class="header-anchor" href="#離開-mycli-的環境">¶</a>離開 mycli 的環境</h3>
-<p><strong>換帳號</strong></p>
-<pre class="language-sql" data-language="sql"><code class="language-sql">MariaDB root@(none):(none)&gt; exit
-Goodbye!</code></pre>
-<pre class="language-shell" data-language="shell"><code class="language-shell">$ mycli -u admin -h localhost -p pi good_ideas_lib
-Connecting to socket &#x2F;var&#x2F;run&#x2F;mysqld&#x2F;mysqld.sock, owned by user mysql
-MariaDB 10.5.19
-mycli 1.26.1
-Home: http:&#x2F;&#x2F;mycli.net
-Bug tracker: https:&#x2F;&#x2F;github.com&#x2F;dbcli&#x2F;mycli&#x2F;issues
-Thanks to the contributor - Huachao Mao</code></pre>
-<p>進入之後會出現</p>
-<pre class="language-sql" data-language="sql"><code class="language-sql">MariaDB admin@localhost:good_ideas_lib&gt;</code></pre>
-<p>成功！</p>
-<h2 id="新增資料表"><a class="header-anchor" href="#新增資料表">¶</a>新增資料表<sup class="footnote-ref"><a href="#fn1" id="fnref1">[1]</a></sup></h2>
-<p>新增資料表時，使用的命名都用「單數」的名詞 (ex: book, user)</p>
-<pre class="language-sql" data-language="sql"><code class="language-sql">CREATE TABLE user (
-  id CHAR PRIMARY KEY,
-  name CHAR,
-  password CHAR,
-  created_at DATETIME,
-  updated_at DATETIME
-)</code></pre>
-<pre class="language-shell" data-language="shell"><code class="language-shell">Query OK, 0 rows affected
-Time: 0.018s</code></pre>
-<h2 id="看資料表"><a class="header-anchor" href="#看資料表">¶</a>看資料表<sup class="footnote-ref"><a href="#fn2" id="fnref2">[2]</a></sup></h2>
-<pre class="language-sql" data-language="sql"><code class="language-sql">DESCRIBE &#96;user&#96;</code></pre>
-<pre class="language-shell" data-language="shell"><code class="language-shell">+------------+----------+------+-----+---------+-------+
-| Field      | Type     | Null | Key | Default | Extra |
-+------------+----------+------+-----+---------+-------+
-| id         | char(1)  | NO   | PRI | &lt;null&gt;  |       |
-| name       | char(1)  | YES  |     | &lt;null&gt;  |       |
-| password   | char(1)  | YES  |     | &lt;null&gt;  |       |
-| created_at | datetime | YES  |     | &lt;null&gt;  |       |
-| updated_at | datetime | YES  |     | &lt;null&gt;  |       |
-+------------+----------+------+-----+---------+-------+
-
-3 rows in set
-Time: 0.067s</code></pre>
-<p>在建構 TABLE 時，id, name, type 的資料型別都只是使用 <code>CHAR</code> 宣告，系統就直接只給 <code>CHAR(1)</code>。這並不符合需求，來學一下如何刪除資料表之後，再重建一次吧！</p>
-<h2 id="刪除資料表"><a class="header-anchor" href="#刪除資料表">¶</a>刪除資料表<sup class="footnote-ref"><a href="#fn3" id="fnref3">[3]</a></sup></h2>
-<p>刪除指令比較危險，所以會先確認是否要刪除，才會刪除</p>
-<pre class="language-sql" data-language="sql"><code class="language-sql">DROP TABLE user;</code></pre>
-<pre class="language-shell" data-language="shell"><code class="language-shell">You&#39;re about to run a destructive command.
-Do you want to proceed? (y&#x2F;n): y
-Your call!
-Query OK, 0 rows affected
-Time: 0.013s</code></pre>
-<h3 id="重新再新增資料表"><a class="header-anchor" href="#重新再新增資料表">¶</a>重新再新增資料表</h3>
-<ul>
-<li><code>id</code>
-<ul>
-<li>資料型別用 <code>INT</code>，因為 user 指的是系統後台使用者，並不是讀者。
-<ul>
-<li>如果要記錄身份證字號，可以用 <code>CHAR(10)</code>，共十碼，英文開頭。</li>
-<li>如果是流水號，可以選用 <code>INT</code></li>
-<li>如果想要用唯一碼並不想要流水號，可以用 <code>UUID</code></li>
-</ul>
-</li>
-<li>如果想要自動生成 可以用 <code>AUTO_INCREMENT</code> 讓它在新增資料時，不給初值也會有值。</li>
-<li><code>PRIMARY KEY</code> 不可以重複，資料在整個資料表是唯一值。</li>
-</ul>
-</li>
-<li><code>name</code>
-<ul>
-<li>字串改用 <code>VARCHAR</code> (utf-8)，<code>VARCHAR(50)</code> 是將資料宣告成可變動字串</li>
-<li>宣告的數字是最大長度。</li>
-</ul>
-</li>
-<li><code>password</code> 因為想要使用 hash 取 128 位數。
-<ul>
-<li>設定成 <code>CHAR(128)</code> 固定字串長度 128。</li>
-</ul>
-</li>
-<li><code>created_at</code>、<code>updated_at</code> 都使用 <code>DATETIME</code> 記錄日期時間</li>
-</ul>
-<pre class="language-sql" data-language="sql"><code class="language-sql">CREATE TABLE user (
-  id INT NOT NULL AUTO_INCREMENT,
-  name VARCHAR(50) NOT NULL,
-  password CHAR(128) NOT NULL,
+    <h1 id="raspberry-pi-4-的後端修鍊-3-foreign-key"><a class="header-anchor" href="#raspberry-pi-4-的後端修鍊-3-foreign-key">¶</a>Raspberry Pi 4 的後端修鍊 (3) - foreign key</h1>
+<h2 id="增加一個有-foreign-key-的資料表"><a class="header-anchor" href="#增加一個有-foreign-key-的資料表">¶</a>增加一個有 foreign key 的資料表<sup class="footnote-ref"><a href="#fn1" id="fnref1">[1]</a></sup></h2>
+<p>關聯式資料庫，的「關聯」之處，在於 foreign key 的關係。<br>
+有些開發者不喜歡 foreign key ，直接鍵一個欄位記錄別的 TABLE 的 key 值，但只有他自己知道，其它的人不知道，看資料庫也看不出來。</p>
+<p>我自己比較喜歡用 foreign key 所以在此特別介紹一下如何用 foreign key 。</p>
+<p>以<a href="https://dwatow.github.io/2023/07-27-raspberry-pi/create-table/#%E8%B3%87%E6%96%99%E5%BA%AB%E8%A8%AD%E8%A8%88">圖書館資料庫</a>為例。</p>
+<p>除了 user 之外的表，照理來說都會有 foreign key</p>
+<h2 id="讀者-資料表"><a class="header-anchor" href="#讀者-資料表">¶</a>「讀者」資料表</h2>
+<p>使用者與讀者之間的關係是「一對一」</p>
+<pre class="language-sql" data-language="sql"><code class="language-sql">CREATE TABLE reader (
+  id CHAR(10) NOT NULL,
+  password VARCHAR(128),
+  slack_id VARCHAR(50),
+  line_id VARCHAR(50),
+  phone CHAR(10),
+  email VARCHAR(50),
+  PRIMARY KEY (id),
   created_at DATETIME,
   updated_at DATETIME,
-  PRIMARY KEY (id)
+  creator_id INT NOT NULL,
+  FOREIGN KEY (creator_id) REFERENCES user (id)
 ) ENGINE &#x3D; InnoDB;</code></pre>
-<pre class="language-sql" data-language="sql"><code class="language-sql">DESCRIBE &#96;user&#96;</code></pre>
-<pre class="language-shell" data-language="shell"><code class="language-shell">+------------+-------------+------+-----+---------+----------------+
-| Field      | Type        | Null | Key | Default | Extra          |
-+------------+-------------+------+-----+---------+----------------+
-| id         | int(11)     | NO   | PRI | &lt;null&gt;  | auto_increment |
-| name       | varchar(50) | NO   |     | &lt;null&gt;  |                |
-| password   | char(128)   | NO   |     | &lt;null&gt;  |                |
-| created_at | datetime    | YES  |     | &lt;null&gt;  |                |
-| updated_at | datetime    | YES  |     | &lt;null&gt;  |                |
-+------------+-------------+------+-----+---------+----------------+
+<ul>
+<li><code>id</code> 想要記錄讀者的身份證字號，可以用身份證就可以借書了。</li>
+<li><code>password</code> 和 user 一樣,</li>
+<li><code>creator_id</code> 是 <code>FOREIGN KEY</code> 參考 <code>user.id</code></li>
+</ul>
+<pre class="language-sql" data-language="sql"><code class="language-sql">DESCRIBE reader;</code></pre>
+<pre class="language-shell" data-language="shell"><code class="language-shell">+------------+--------------+------+-----+---------+----------------+
+| Field      | Type         | Null | Key | Default | Extra          |
++------------+--------------+------+-----+---------+----------------+
+| id         | char(10)      | NO   | PRI | &lt;null&gt;  | auto_increment |
+| password   | varchar(128) | YES  |     | &lt;null&gt;  |                |
+| slack_id   | varchar(50)  | YES  |     | &lt;null&gt;  |                |
+| line_id    | varchar(50)  | YES  |     | &lt;null&gt;  |                |
+| phone      | char(10)     | YES  |     | &lt;null&gt;  |                |
+| email      | varchar(50)  | YES  |     | &lt;null&gt;  |                |
+| creator_id | int(11)      | NO   | MUL | &lt;null&gt;  |                |
++------------+--------------+------+-----+---------+----------------+
 
-5 rows in set
-Time: 0.043s</code></pre>
-<h3 id="sql-小重點"><a class="header-anchor" href="#sql-小重點">¶</a>SQL 小重點</h3>
+8 rows in set
+Time: 0.046s</code></pre>
+<p>透過最簡單的語法 <code>FOREIGN KEY (creator_id) REFERENCES user (id)</code> 定義了一個 FOREIGN KEY。</p>
+<p>在此有兩個預設值需要注意</p>
+<pre class="language-sql" data-language="sql"><code class="language-sql">ON DELETE
+ON UPDATE</code></pre>
+<p>這兩個的預設值各別是如何？</p>
+<h3 id="經過實測"><a class="header-anchor" href="#經過實測">¶</a>經過實測</h3>
+<p>先刪除 reader 沒問題<br>
+但如先刪除 user，會出現錯誤訊息</p>
+<pre class="language-none"><code class="language-none">Query 1 ERROR: 
+Cannot delete or update a parent row: 
+  a foreign key constraint fails (
+    &#96;good_ideas_lib&#96;.&#96;reader&#96;, 
+    CONSTRAINT &#96;reader_ibfk_1&#96; FOREIGN KEY (&#96;creator_id&#96;)
+      REFERENCES &#96;user&#96; (&#96;id&#96;)
+  )</code></pre>
+<p>修改 reader 的 creator_id 不會出現問題<br>
+但修改的 key 沒有存在的話，就會出錯誤訊息。</p>
+<pre class="language-none"><code class="language-none">Query 1 ERROR: 
+Cannot add or update a child row: 
+  a foreign key constraint fails (
+    &#96;good_ideas_lib&#96;.&#96;reader&#96;, 
+    CONSTRAINT &#96;reader_ibfk_1&#96; FOREIGN KEY (&#96;creator_id&#96;) 
+      REFERENCES &#96;user&#96; (&#96;id&#96;)
+  )</code></pre>
+<p>修改 user 的 id，會出現錯誤訊息</p>
+<pre class="language-none"><code class="language-none">Query 1 ERROR: 
+Cannot delete or update a parent row: 
+  a foreign key constraint fails (
+    &#96;good_ideas_lib&#96;.&#96;reader&#96;, 
+    CONSTRAINT &#96;reader_ibfk_1&#96; FOREIGN KEY (&#96;creator_id&#96;) 
+      REFERENCES &#96;user&#96; (&#96;id&#96;)
+  )</code></pre>
+<h2 id="on-delect-和-on-update-的四種模式"><a class="header-anchor" href="#on-delect-和-on-update-的四種模式">¶</a>ON DELECT 和 ON UPDATE 的四種模式<sup class="footnote-ref"><a href="#fn2" id="fnref2">[2]</a></sup><sup class="footnote-ref"><a href="#fn3" id="fnref3">[3]</a></sup></h2>
 <ul>
-<li>SQL 的語法: <code>;</code> 結尾</li>
-<li>基本慣例
+<li><strong>RESTRICT</strong>（約束）：預設模式。當在父表刪除資料時，會比對子表是否有對應的資料，如果有則不允許刪除。</li>
+<li><strong>CASCADE</strong>（級聯）：當在父表刪除資料時，會對比子表是否有對應的資料，如果有則會一起刪除。</li>
+<li><strong>SET NULL</strong>：當在父表刪除資料時，會對比子表是否有對應的資料，如果有則設置子表的外鍵欄位為 NULL，子表資料不會被刪除。（欄位需允許 NULL）</li>
+<li><strong>NO ACTION</strong>：與 RESTRICT 相同。</li>
+</ul>
+<blockquote>
+<p>看來預設都是 RESTRICT</p>
+</blockquote>
+<p>如果想要正確的更新與刪除，在設定 foreign key 的同時，需要好好的思考資料關聯間的基本關係。</p>
+<p>以此為例，只需要思考「因為 user 刪除，reader 資料的建立者不能留空白，也不能無法參考，所以要限制無法刪除；如果 user 更新了 id ，那麼 reader 的 creator_id 也需要一起更新」</p>
+<p>而且不用考慮刪除/更新 reader 的 creator_id 的情況，因為這種情況應該是自由的，想怎麼做都行，不受約束。</p>
+<p>設定如下，再試一次</p>
+<pre class="language-sql" data-language="sql"><code class="language-sql">CREATE TABLE reader (
+  id CHAR(10) NOT NULL,
+  password VARCHAR(128),
+  slack_id VARCHAR(50),
+  line_id VARCHAR(50),
+  phone CHAR(10),
+  email VARCHAR(50),
+  PRIMARY KEY (id),
+  created_at DATETIME,
+  updated_at DATETIME,
+  creator_id INT NOT NULL,
+  FOREIGN KEY (creator_id) REFERENCES user (id)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE
+) ENGINE &#x3D; InnoDB;</code></pre>
+<pre class="language-sql" data-language="sql"><code class="language-sql">DESC reader;</code></pre>
+<pre class="language-shell" data-language="shell"><code class="language-shell">+------------+--------------+------+-----+---------+-------+
+| Field      | Type         | Null | Key | Default | Extra |
++------------+--------------+------+-----+---------+-------+
+| id         | char(10)     | NO   | PRI | &lt;null&gt;  |       |
+| password   | varchar(128) | YES  |     | &lt;null&gt;  |       |
+| slack_id   | varchar(50)  | YES  |     | &lt;null&gt;  |       |
+| line_id    | varchar(50)  | YES  |     | &lt;null&gt;  |       |
+| phone      | char(10)     | YES  |     | &lt;null&gt;  |       |
+| email      | varchar(50)  | YES  |     | &lt;null&gt;  |       |
+| created_at | datetime     | YES  |     | &lt;null&gt;  |       |
+| updated_at | datetime     | YES  |     | &lt;null&gt;  |       |
+| creator_id | int(11)      | NO   | MUL | &lt;null&gt;  |       |
++------------+--------------+------+-----+---------+-------+
+
+9 rows in set
+Time: 0.039s
+</code></pre>
+<h3 id="經過實測-v2"><a class="header-anchor" href="#經過實測-v2">¶</a>經過實測</h3>
+<p>確實修改 user 的 id 之後，reader 的 creator_id 會自動修改。</p>
+<h2 id="出版社-資料表"><a class="header-anchor" href="#出版社-資料表">¶</a>「出版社」資料表</h2>
+<pre class="language-sql" data-language="sql"><code class="language-sql">CREATE TABLE publisher (
+  id INT NOT NULL AUTO_INCREMENT,
+  name VARCHAR(50) NOT NULL,
+  PRIMARY KEY (id),
+  created_at DATETIME,
+  updated_at DATETIME,
+  creator_id INT NOT NULL,
+  FOREIGN KEY (creator_id) REFERENCES user (id)
+    ON UPDATE CASCADE
+) ENGINE &#x3D; InnoDB;</code></pre>
+<p>這段 SQL，新增了一個 publisher 的資料表<br>
+此資料表有 5 個欄位</p>
+<ol>
+<li>id: 出版社的 id
 <ul>
-<li>指令保留字使用大寫</li>
-<li>資料庫、資料表、欄位，都用小寫 + 底線</li>
+<li>只要流水號，自動生成，必填(不可是 NULL)，唯一碼 PRIMARY KEY</li>
 </ul>
 </li>
-<li>限制
+<li>name: 出版社名字，字串可變長度 50
 <ul>
-<li>資料庫和資料表的名稱，在 Linux 上，要區分大小寫 (因為它們是檔名)</li>
-<li>欄位名稱，不區分大小寫</li>
+<li>變動字元 (50)，必填</li>
 </ul>
 </li>
+<li>creator_id: 使用者 id
+<ul>
+<li>使用者修改，建立者隨使用者變動而變動</li>
+<li>使用者刪除，不可在有出版社資料時，使用者被刪除。</li>
 </ul>
-<script src="https://unpkg.com/viz.js@2.1.2/viz.js"></script><script src="https://unpkg.com/viz.js@2.1.2/full.render.js"></script><textarea id="graphviz-0-code" style="display: none">digraph hierarchy {
-  rankdir=RL;
+</li>
+<li>created_at: 新增日期時間</li>
+<li>updated_at: 更新日期時間</li>
+</ol>
+<p>增加了兩個與資料表同名的檔案 <code>publisher.frm</code>, <code>publisher.ibd</code></p>
+<pre class="language-shell" data-language="shell"><code class="language-shell">:&#x2F;var&#x2F;lib&#x2F;mysql&#x2F;good_ideas_lib# ls
+db.opt	publisher.frm  publisher.ibd  user.frm	user.ibd</code></pre>
+<h2 id="作者-資料表"><a class="header-anchor" href="#作者-資料表">¶</a>「作者」資料表</h2>
+<pre class="language-sql" data-language="sql"><code class="language-sql">CREATE TABLE author (
+  id INT NOT NULL AUTO_INCREMENT,
+  name VARCHAR(50) NOT NULL,
+  PRIMARY KEY (id),
+  created_at DATETIME,
+  updated_at DATETIME,
+  creator_id INT NOT NULL,
+  FOREIGN KEY (creator_id) REFERENCES user (id)
+    ON UPDATE CASCADE
+) ENGINE &#x3D; InnoDB;</code></pre>
+<h2 id="書籍-資料表"><a class="header-anchor" href="#書籍-資料表">¶</a>「書籍」資料表</h2>
+<pre class="language-sql" data-language="sql"><code class="language-sql">CREATE TABLE book (
+  id INT AUTO_INCREMENT NOT NULL,
+  title VARCHAR(50),
+  isbn VARCHAR(13),
+  author_id INT NOT NULL,
+  FOREIGN KEY (author_id) REFERENCES author (id)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE,
+  publisher_id INT NOT NULL,
+  FOREIGN KEY (publisher_id) REFERENCES publisher (id)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE,
+  date_public DATE NOT NULL,
+  description TEXT,
+  PRIMARY KEY (id),
+  created_at DATETIME,
+  updated_at DATETIME,
+  creator_id INT NOT NULL,
+  FOREIGN KEY (creator_id) REFERENCES user (id)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE
+) ENGINE &#x3D; InnoDB;</code></pre>
+<h2 id="實體書-資料表"><a class="header-anchor" href="#實體書-資料表">¶</a>「實體書」資料表</h2>
+<pre class="language-sql" data-language="sql"><code class="language-sql">CREATE TABLE abook (
+  id INT AUTO_INCREMENT NOT NULL,
+  PRIMARY KEY (id),
+  book_id INT NOT NULL,
+  FOREIGN KEY (book_id) REFERENCES book (id)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE,
+  storage VARCHAR(50),
+  owner_id CHAR(10),
+  FOREIGN KEY (owner_id) REFERENCES reader (id)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE,
+  created_at DATETIME,
+  updated_at DATETIME,
+  creator_id INT NOT NULL,
+  FOREIGN KEY (creator_id) REFERENCES user (id)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE
+) ENGINE &#x3D; InnoDB;</code></pre>
+<h2 id="書評-資料表"><a class="header-anchor" href="#書評-資料表">¶</a>「書評」資料表</h2>
+<pre class="language-sql" data-language="sql"><code class="language-sql">CREATE TABLE thought (
+  id INT AUTO_INCREMENT NOT NULL,
+  PRIMARY KEY (id),
+  book_id INT NOT NULL,
+  FOREIGN KEY (book_id) REFERENCES book (id)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE,
+  note TEXT,
+  created_at DATETIME,
+  updated_at DATETIME,
+  creator_id INT NOT NULL,
+  FOREIGN KEY (creator_id) REFERENCES user (id)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE
+) ENGINE &#x3D; InnoDB;</code></pre>
+<h2 id="借書單-資料表"><a class="header-anchor" href="#借書單-資料表">¶</a>「借書單」資料表</h2>
+<pre class="language-sql" data-language="sql"><code class="language-sql">CREATE TABLE borrowing (
+  id INT AUTO_INCREMENT NOT NULL,
+  PRIMARY KEY (id),
+  reader_id CHAR(10) NOT NULL,
+  FOREIGN KEY (reader_id) REFERENCES reader (id)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE,
+  abook_id INT NOT NULL,
+  FOREIGN KEY (abook_id) REFERENCES abook (id)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE,
+  start_at DATETIME,
+  end_at DATETIME,
+  created_at DATETIME,
+  updated_at DATETIME,
+  creator_id INT NOT NULL,
+  FOREIGN KEY (creator_id) REFERENCES user (id)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE
+) ENGINE &#x3D; InnoDB;</code></pre>
+<p>以上！<br>
+照著貼，就可以建立出一個資料庫囉！</p>
+<pre class="language-sql" data-language="sql"><code class="language-sql">SHOW TABLES;</code></pre>
+<pre class="language-shell" data-language="shell"><code class="language-shell">+--------------------------+
+| Tables_in_good_ideas_lib |
++--------------------------+
+| abook                    |
+| author                   |
+| book                     |
+| borrowing                |
+| publisher                |
+| reader                   |
+| thought                  |
+| user                     |
++--------------------------+
 
-  node[shape=record]
-
-  author [label="
-    資料表: 作者|
-    <id>id |
-    name|
-    <creator_id>creator_id|
-    created_at|
-    updated_at
-  "];
-
-  author:creator_id->user:id [label="1..n"]
-
-  user [label="
-    資料表: 使用者|
-    <id>id|
-    password|
-    <creator_id>creator_id|
-    created_at|
-    updated_at
-  "]
-
-  user:creator_id->user:id [label="1..n"]
-
-  reader [label="
-    資料表: 讀者|
-    <id>id|
-    password|
-    slack_id|
-    line_id|
-    phone|
-    email|
-    <creator_id>creator_id|
-    created_at|
-    updated_at
-  "]
-
-  reader:creator_id->user:id [label="1..n"]
-      
-  book [label="
-    資料表: 書籍|
-    <id>id|
-    title |
-    isbn |
-    <author_id>author_id |
-    <publisher_id>publisher_id |
-    date_public |
-    description|
-    <creator_id>creator_id|
-    created_at|
-    updated_at
-  "];
-      
-  book:author_id->author:id [label="1..n"]
-  book:publisher_id->publisher:id [label="1..n"]
-  book:creator_id->user:id [label="1..n"]
-      
-  abook [label="
-    資料表: 一本書|
-    <id>id|
-    <book_id>book_id|
-    storage 儲位|
-    <owner_id>owner_id|
-    <creator_id>creator_id|
-    created_at|
-    inventory_date 盤點日期
-  "]
-
-  abook:book_id->book:id
-  abook:creator_id->user:id [label="1..n"]
-  abook:owner_id->reader:id [label="1..n"]
-
-  publisher [label="
-    資料表: 出版社|
-    <id>序號|
-    name|
-    <creator_id>creator_id|
-    created_at|
-    updated_at
-  "];
-      
-  publisher:creator_id->user:id [label="1..n"]
-
-  
-  thought [label="
-    資料表: 書評|
-    <id>id|
-    <book_id>book_id|
-    note|
-    <creator_id>creator_id|
-    created_at|
-    updated_at
-  "]
-      
-  thought:creator_id->user:id [label="1..n"]
-  thought:book_id->book:id [label="1..n"]
-      
-  borrowing [label="
-    資料表: 借書紀錄|
-    <id>id|
-    <user_id>reader_id|
-    <abook_id>abook_id|
-    start_at|
-    end_at|
-    <creator_id>creator_id|
-    created_at|
-    updated_at
-  "]
-
-  borrowing:user_id->reader:id [label="1..n"]
-  borrowing:abook_id->abook:id [label="1..n"]
-  borrowing:creator_id->user:id [label="1..n"]
-}</textarea><script>  var viz = new Viz();  var code = document.getElementById("graphviz-0-code").value;  viz.renderSVGElement(code)  .then(function(element) {    document.getElementById("graphviz-0").append(element)  });</script><hr class="footnotes-sep">
+8 rows in set
+Time: 0.026s</code></pre>
+<p>實際跑一下 TablePlus 的外掛，畫出來是這樣</p>
+<p><a target="_blank" rel="noopener" href="https://github.com/goodideas-studio-training-camp/web-camp-in-node/assets/1825852/c10efb8a-8d9e-4b57-9635-61db14c9d4c5"><img src="/images/4aa5233b-c10efb8a-8d9e-4b57-9635-61db14c9d4c5.png" alt="image"></a></p>
+<h2 id="建立-migration"><a class="header-anchor" href="#建立-migration">¶</a>建立 migration</h2>
+<p>手動的將所有的資料表都建立好了。<br>
+但如果想要重新再建一個，好像又要重新做一次語法。<br>
+所以就想到如果可以像 node 一樣執行 .js 檔，那不就好了嗎？</p>
+<p>還真讓我找到<sup class="footnote-ref"><a href="#fn4" id="fnref4">[4]</a></sup>語法執行，真的就好了。</p>
+<p>再分檔案與日期 即可建立了一個有 migration 概念的機制。</p>
+<hr class="footnotes-sep">
 <section class="footnotes">
 <ol class="footnotes-list">
-<li id="fn1" class="footnote-item"><p><a target="_blank" rel="noopener" href="https://mariadb.com/kb/en/create-table/">CREATE TABLE</a> <a href="#fnref1" class="footnote-backref">↩︎</a></p>
+<li id="fn1" class="footnote-item"><p><a target="_blank" rel="noopener" href="https://mariadb.com/kb/en/foreign-keys/">Foreign Keys</a> <a href="#fnref1" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn2" class="footnote-item"><p><a target="_blank" rel="noopener" href="https://mariadb.com/kb/en/describe/">DESCRIBE</a> <a href="#fnref2" class="footnote-backref">↩︎</a></p>
+<li id="fn2" class="footnote-item"><p><a target="_blank" rel="noopener" href="https://mariadb.com/kb/en/foreign-keys/#constraints">actions - constraints</a> <a href="#fnref2" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn3" class="footnote-item"><p><a target="_blank" rel="noopener" href="https://mariadb.com/kb/en/drop-table/">DROP TABLE</a> <a href="#fnref3" class="footnote-backref">↩︎</a></p>
+<li id="fn3" class="footnote-item"><p><a target="_blank" rel="noopener" href="https://b-l-u-e-b-e-r-r-y.github.io/post/ForeignKey/">以 MySQL 為例解釋外鍵（Foreign Key） - 一顆藍莓</a> <a href="#fnref3" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn4" class="footnote-item"><p><a target="_blank" rel="noopener" href="https://stackoverflow.com/questions/8940230/how-to-run-sql-script-in-mysql">command line - How to run SQL script in MySQL? - Stack Overflow</a> <a href="#fnref4" class="footnote-backref">↩︎</a></p>
 </li>
 </ol>
 </section>
@@ -470,6 +461,10 @@ Time: 0.043s</code></pre>
 
   <li class="meta-text">
   { <a href="/tags/mariadb/">mariadb</a> }
+  </li>
+
+  <li class="meta-text">
+  { <a href="/tags/foreign-key/">foreign key</a> }
   </li>
 
 
@@ -499,7 +494,7 @@ Time: 0.043s</code></pre>
 
 
     <h2>標籤雲</h2>
-    <a href="/tags/new-framework/" style="font-size: 17.29px;">.new framework</a> <a href="/tags/12th%E9%90%B5%E4%BA%BA%E8%B3%BD/" style="font-size: 40.32px;">12th鐵人賽</a> <a href="/tags/13th%E9%90%B5%E4%BA%BA%E8%B3%BD/" style="font-size: 40.32px;">13th鐵人賽</a> <a href="/tags/1597463007/" style="font-size: 14px;">1597463007</a> <a href="/tags/2018%E9%90%B5%E4%BA%BA%E8%B3%BD/" style="font-size: 42.52px;">2018鐵人賽</a> <a href="/tags/2019%E9%90%B5%E4%BA%BA%E8%B3%BD/" style="font-size: 40.32px;">2019鐵人賽</a> <a href="/tags/API-Doc/" style="font-size: 14px;">API Doc</a> <a href="/tags/Aglio/" style="font-size: 14px;">Aglio</a> <a href="/tags/Arduino/" style="font-size: 14px;">Arduino</a> <a href="/tags/Atom/" style="font-size: 16.19px;">Atom</a> <a href="/tags/Block/" style="font-size: 14px;">Block</a> <a href="/tags/Boost/" style="font-size: 16.19px;">Boost</a> <a href="/tags/Box-Model/" style="font-size: 14px;">Box Model</a> <a href="/tags/C-sharp/" style="font-size: 16.19px;">C sharp</a> <a href="/tags/CRUD/" style="font-size: 15.1px;">CRUD</a> <a href="/tags/CSS/" style="font-size: 37.03px;">CSS</a> <a href="/tags/CSS-Unit/" style="font-size: 14px;">CSS Unit</a> <a href="/tags/CSS3/" style="font-size: 14px;">CSS3</a> <a href="/tags/C-and-Cpp/" style="font-size: 48px;">C_and_Cpp</a> <a href="/tags/Code-Complete-2/" style="font-size: 26.06px;">Code Complete 2</a> <a href="/tags/Cpp%E6%B2%89%E6%80%9D%E9%8C%84/" style="font-size: 14px;">Cpp沉思錄</a> <a href="/tags/Design-Pattern/" style="font-size: 15.1px;">Design Pattern</a> <a href="/tags/Django/" style="font-size: 19.48px;">Django</a> <a href="/tags/ECMA-262/" style="font-size: 14px;">ECMA-262</a> <a href="/tags/ECMAScript/" style="font-size: 14px;">ECMAScript</a> <a href="/tags/Flex/" style="font-size: 16.19px;">Flex</a> <a href="/tags/Git/" style="font-size: 34.84px;">Git</a> <a href="/tags/HPX/" style="font-size: 14px;">HPX</a> <a href="/tags/HTML/" style="font-size: 17.29px;">HTML</a> <a href="/tags/Inline/" style="font-size: 16.19px;">Inline</a> <a href="/tags/JavaScript/" style="font-size: 31.55px;">JavaScript</a> <a href="/tags/Jenkins/" style="font-size: 19.48px;">Jenkins</a> <a href="/tags/KnR2/" style="font-size: 20.58px;">KnR2</a> <a href="/tags/LIFF/" style="font-size: 14px;">LIFF</a> <a href="/tags/LINE/" style="font-size: 14px;">LINE</a> <a href="/tags/MFC-controls/" style="font-size: 15.1px;">MFC controls</a> <a href="/tags/MOPCON/" style="font-size: 14px;">MOPCON</a> <a href="/tags/Media-Query/" style="font-size: 14px;">Media Query</a> <a href="/tags/OAuth/" style="font-size: 14px;">OAuth</a> <a href="/tags/Position/" style="font-size: 14px;">Position</a> <a href="/tags/Pseudo-elements/" style="font-size: 14px;">Pseudo-elements</a> <a href="/tags/RWD/" style="font-size: 16.19px;">RWD</a> <a href="/tags/Raspberry-Pi-4/" style="font-size: 17.29px;">Raspberry Pi 4</a> <a href="/tags/Render-tree/" style="font-size: 15.1px;">Render tree</a> <a href="/tags/Rulest-Order/" style="font-size: 14px;">Rulest Order</a> <a href="/tags/SVN/" style="font-size: 14px;">SVN</a> <a href="/tags/Selector/" style="font-size: 18.39px;">Selector</a> <a href="/tags/Sliverlight/" style="font-size: 16.19px;">Sliverlight</a> <a href="/tags/Specificity/" style="font-size: 14px;">Specificity</a> <a href="/tags/TC39/" style="font-size: 14px;">TC39</a> <a href="/tags/TDD/" style="font-size: 28.26px;">TDD</a> <a href="/tags/TED/" style="font-size: 15.1px;">TED</a> <a href="/tags/TED%E7%89%B9%E5%8D%80/" style="font-size: 35.94px;">TED特區</a> <a href="/tags/Transition/" style="font-size: 15.1px;">Transition</a> <a href="/tags/Ubuntu/" style="font-size: 22.77px;">Ubuntu</a> <a href="/tags/Vendor-Prefix/" style="font-size: 14px;">Vendor Prefix</a> <a href="/tags/WIN32-API-MFC/" style="font-size: 41.42px;">WIN32 API/MFC</a> <a href="/tags/XML/" style="font-size: 14px;">XML</a> <a href="/tags/XPath/" style="font-size: 14px;">XPath</a> <a href="/tags/XSLT/" style="font-size: 14px;">XSLT</a> <a href="/tags/Xilinx/" style="font-size: 18.39px;">Xilinx</a> <a href="/tags/amos/" style="font-size: 14px;">amos</a> <a href="/tags/angular1/" style="font-size: 14px;">angular1</a> <a href="/tags/angularjs/" style="font-size: 22.77px;">angularjs</a> <a href="/tags/animation/" style="font-size: 16.19px;">animation</a> <a href="/tags/api/" style="font-size: 15.1px;">api</a> <a href="/tags/array-methods/" style="font-size: 14px;">array methods</a> <a href="/tags/assertion/" style="font-size: 14px;">assertion</a> <a href="/tags/async/" style="font-size: 15.1px;">async</a> <a href="/tags/awk/" style="font-size: 14px;">awk</a> <a href="/tags/axios/" style="font-size: 15.1px;">axios</a> <a href="/tags/babel/" style="font-size: 14px;">babel</a> <a href="/tags/background/" style="font-size: 14px;">background</a> <a href="/tags/bash/" style="font-size: 14px;">bash</a> <a href="/tags/bem/" style="font-size: 14px;">bem</a> <a href="/tags/blogger/" style="font-size: 14px;">blogger</a> <a href="/tags/body/" style="font-size: 14px;">body</a> <a href="/tags/bootstrap/" style="font-size: 14px;">bootstrap</a> <a href="/tags/bootstrapvue/" style="font-size: 14px;">bootstrapvue</a> <a href="/tags/border/" style="font-size: 14px;">border</a> <a href="/tags/botton-up/" style="font-size: 14px;">botton up</a> <a href="/tags/bugTracker/" style="font-size: 14px;">bugTracker</a> <a href="/tags/callback/" style="font-size: 15.1px;">callback</a> <a href="/tags/canvas/" style="font-size: 14px;">canvas</a> <a href="/tags/chatbot/" style="font-size: 17.29px;">chatbot</a> <a href="/tags/cloud-fonts/" style="font-size: 14px;">cloud fonts</a> <a href="/tags/code-complete/" style="font-size: 14px;">code complete</a> <a href="/tags/code-golf/" style="font-size: 14px;">code golf</a> <a href="/tags/component/" style="font-size: 17.29px;">component</a> <a href="/tags/controller/" style="font-size: 14px;">controller</a> <a href="/tags/cpp/" style="font-size: 14px;">cpp</a> <a href="/tags/css/" style="font-size: 16.19px;">css</a> <a href="/tags/css-loader/" style="font-size: 14px;">css-loader</a> <a href="/tags/database/" style="font-size: 17.29px;">database</a> <a href="/tags/design-pattern/" style="font-size: 14px;">design pattern</a> <a href="/tags/developer-experience/" style="font-size: 14px;">developer experience</a> <a href="/tags/display/" style="font-size: 15.1px;">display</a> <a href="/tags/docker/" style="font-size: 16.19px;">docker</a> <a href="/tags/docsify/" style="font-size: 14px;">docsify</a> <a href="/tags/e2e/" style="font-size: 14px;">e2e</a> <a href="/tags/env/" style="font-size: 14px;">env</a> <a href="/tags/eslint/" style="font-size: 14px;">eslint</a> <a href="/tags/excel-class/" style="font-size: 14px;">excel class</a> <a href="/tags/exception/" style="font-size: 14px;">exception</a> <a href="/tags/exporess/" style="font-size: 14px;">exporess</a> <a href="/tags/express/" style="font-size: 15.1px;">express</a> <a href="/tags/facebook/" style="font-size: 17.29px;">facebook</a> <a href="/tags/file-api/" style="font-size: 15.1px;">file api</a> <a href="/tags/file-loader/" style="font-size: 14px;">file-loader</a> <a href="/tags/filter/" style="font-size: 14px;">filter</a> <a href="/tags/flex-grow/" style="font-size: 14px;">flex-grow</a> <a href="/tags/flex-shrink/" style="font-size: 14px;">flex-shrink</a> <a href="/tags/float/" style="font-size: 14px;">float</a> <a href="/tags/fontawesome/" style="font-size: 14px;">fontawesome</a> <a href="/tags/for-loop/" style="font-size: 14px;">for-loop</a> <a href="/tags/foreign-key/" style="font-size: 16.19px;">foreign key</a> <a href="/tags/function/" style="font-size: 16.19px;">function</a> <a href="/tags/git/" style="font-size: 18.39px;">git</a> <a href="/tags/git-log/" style="font-size: 14px;">git log</a> <a href="/tags/git-reset/" style="font-size: 14px;">git reset</a> <a href="/tags/git-ftp/" style="font-size: 14px;">git-ftp</a> <a href="/tags/gitalk/" style="font-size: 14px;">gitalk</a> <a href="/tags/god-object/" style="font-size: 14px;">god object</a> <a href="/tags/google/" style="font-size: 15.1px;">google</a> <a href="/tags/gulp/" style="font-size: 14px;">gulp</a> <a href="/tags/hackmd/" style="font-size: 15.1px;">hackmd</a> <a href="/tags/hash/" style="font-size: 14px;">hash</a> <a href="/tags/heroku/" style="font-size: 14px;">heroku</a> <a href="/tags/hexo/" style="font-size: 30.45px;">hexo</a> <a href="/tags/hpx-%E5%8F%B0%E5%8D%97%E8%AE%80%E6%9B%B8%E6%9C%83/" style="font-size: 14px;">hpx 台南讀書會</a> <a href="/tags/http/" style="font-size: 14px;">http</a> <a href="/tags/https/" style="font-size: 15.1px;">https</a> <a href="/tags/husky/" style="font-size: 14px;">husky</a> <a href="/tags/ieee754/" style="font-size: 14px;">ieee754</a> <a href="/tags/if/" style="font-size: 15.1px;">if</a> <a href="/tags/if-else/" style="font-size: 14px;">if-else</a> <a href="/tags/if-else-if/" style="font-size: 14px;">if-else-if</a> <a href="/tags/import/" style="font-size: 14px;">import</a> <a href="/tags/iview/" style="font-size: 14px;">iview</a> <a href="/tags/ivuew/" style="font-size: 14px;">ivuew</a> <a href="/tags/javascript/" style="font-size: 45.81px;">javascript</a> <a href="/tags/jest/" style="font-size: 24.97px;">jest</a> <a href="/tags/jquery/" style="font-size: 14px;">jquery</a> <a href="/tags/json/" style="font-size: 14px;">json</a> <a href="/tags/kata/" style="font-size: 14px;">kata</a> <a href="/tags/keyframes/" style="font-size: 15.1px;">keyframes</a> <a href="/tags/linux/" style="font-size: 14px;">linux</a> <a href="/tags/login/" style="font-size: 14px;">login</a> <a href="/tags/magic-number/" style="font-size: 14px;">magic number</a> <a href="/tags/mariadb/" style="font-size: 18.39px;">mariadb</a> <a href="/tags/markdown/" style="font-size: 18.39px;">markdown</a> <a href="/tags/mentor/" style="font-size: 15.1px;">mentor</a> <a href="/tags/migration/" style="font-size: 16.19px;">migration</a> <a href="/tags/mixin/" style="font-size: 14px;">mixin</a> <a href="/tags/mock/" style="font-size: 14px;">mock</a> <a href="/tags/model/" style="font-size: 15.1px;">model</a> <a href="/tags/monent/" style="font-size: 14px;">monent</a> <a href="/tags/mopcon/" style="font-size: 14px;">mopcon</a> <a href="/tags/nginx/" style="font-size: 15.1px;">nginx</a> <a href="/tags/ngork/" style="font-size: 14px;">ngork</a> <a href="/tags/node-sass/" style="font-size: 14px;">node-sass</a> <a href="/tags/nodejs/" style="font-size: 24.97px;">nodejs</a> <a href="/tags/npm/" style="font-size: 16.19px;">npm</a> <a href="/tags/oo/" style="font-size: 14px;">oo</a> <a href="/tags/opacity/" style="font-size: 14px;">opacity</a> <a href="/tags/orm/" style="font-size: 17.29px;">orm</a> <a href="/tags/outline/" style="font-size: 14px;">outline</a> <a href="/tags/pm2/" style="font-size: 14px;">pm2</a> <a href="/tags/postman/" style="font-size: 14px;">postman</a> <a href="/tags/prettier/" style="font-size: 15.1px;">prettier</a> <a href="/tags/promise/" style="font-size: 15.1px;">promise</a> <a href="/tags/protractor/" style="font-size: 14px;">protractor</a> <a href="/tags/proxy/" style="font-size: 14px;">proxy</a> <a href="/tags/pure-component/" style="font-size: 14px;">pure component</a> <a href="/tags/python/" style="font-size: 22.77px;">python</a> <a href="/tags/sass/" style="font-size: 14px;">sass</a> <a href="/tags/sequelize/" style="font-size: 26.06px;">sequelize</a> <a href="/tags/shell/" style="font-size: 16.19px;">shell</a> <a href="/tags/short-coding/" style="font-size: 14px;">short coding</a> <a href="/tags/sign-in/" style="font-size: 14px;">sign-in</a> <a href="/tags/slot/" style="font-size: 14px;">slot</a> <a href="/tags/spaghetti-code/" style="font-size: 14px;">spaghetti code</a> <a href="/tags/spy/" style="font-size: 14px;">spy</a> <a href="/tags/ssl/" style="font-size: 14px;">ssl</a> <a href="/tags/static/" style="font-size: 14px;">static</a> <a href="/tags/stub/" style="font-size: 14px;">stub</a> <a href="/tags/sublime-text2/" style="font-size: 23.87px;">sublime text2</a> <a href="/tags/swap/" style="font-size: 14px;">swap</a> <a href="/tags/swing-dance/" style="font-size: 14px;">swing dance</a> <a href="/tags/tc39/" style="font-size: 14px;">tc39</a> <a href="/tags/test-double/" style="font-size: 14px;">test double</a> <a href="/tags/top-down/" style="font-size: 14px;">top down</a> <a href="/tags/training-camp/" style="font-size: 37.03px;">training camp</a> <a href="/tags/transition/" style="font-size: 14px;">transition</a> <a href="/tags/unit-test/" style="font-size: 14px;">unit test</a> <a href="/tags/unit-testing/" style="font-size: 15.1px;">unit testing</a> <a href="/tags/v-model/" style="font-size: 14px;">v-model</a> <a href="/tags/vee-validate/" style="font-size: 14px;">vee-validate</a> <a href="/tags/viewport/" style="font-size: 14px;">viewport</a> <a href="/tags/visibility/" style="font-size: 14px;">visibility</a> <a href="/tags/vue/" style="font-size: 43.61px;">vue</a> <a href="/tags/vue-cli/" style="font-size: 15.1px;">vue-cli</a> <a href="/tags/vue-loader/" style="font-size: 14px;">vue-loader</a> <a href="/tags/vue-masonry/" style="font-size: 14px;">vue-masonry</a> <a href="/tags/vue-router/" style="font-size: 16.19px;">vue-router</a> <a href="/tags/vue-slot/" style="font-size: 14px;">vue-slot</a> <a href="/tags/vue-js/" style="font-size: 40.32px;">vue.js</a> <a href="/tags/vue-js%E9%80%B2%E9%9A%8E%E5%BF%83%E6%B3%95/" style="font-size: 14px;">vue.js進階心法</a> <a href="/tags/vuex/" style="font-size: 16.19px;">vuex</a> <a href="/tags/w3c/" style="font-size: 14px;">w3c</a> <a href="/tags/web/" style="font-size: 14px;">web</a> <a href="/tags/web-camp/" style="font-size: 23.87px;">web camp</a> <a href="/tags/webpack/" style="font-size: 29.35px;">webpack</a> <a href="/tags/webpack-loader/" style="font-size: 14px;">webpack loader</a> <a href="/tags/whatwg/" style="font-size: 14px;">whatwg</a> <a href="/tags/which/" style="font-size: 14px;">which</a> <a href="/tags/wiki/" style="font-size: 24.97px;">wiki</a> <a href="/tags/zip/" style="font-size: 14px;">zip</a> <a href="/tags/zsh/" style="font-size: 14px;">zsh</a> <a href="/tags/%E4%B8%83%E8%82%A1%E5%AE%9B%E8%93%81%E5%AE%B6%E5%85%A9%E5%A4%A9%E4%B8%80%E5%A4%9C/" style="font-size: 19.48px;">七股宛蓁家兩天一夜</a> <a href="/tags/%E4%B8%89%E7%9B%B8%E6%95%B4%E6%B5%81/" style="font-size: 14px;">三相整流</a> <a href="/tags/%E4%B8%89%E7%9B%B8%E7%99%BC%E9%9B%BB/" style="font-size: 15.1px;">三相發電</a> <a href="/tags/%E4%B8%8D%E9%81%A9%E4%BB%BB/" style="font-size: 14px;">不適任</a> <a href="/tags/%E4%B8%AD%E6%9F%B1/" style="font-size: 14px;">中柱</a> <a href="/tags/%E4%BA%BA%E5%8A%9B%E8%B3%87%E6%BA%90/" style="font-size: 15.1px;">人力資源</a> <a href="/tags/%E4%BA%BA%E6%9C%88%E7%A5%9E%E8%A9%B1/" style="font-size: 19.48px;">人月神話</a> <a href="/tags/%E4%BA%BA%E6%A9%9F%E4%BA%92%E5%8B%95/" style="font-size: 14px;">人機互動</a> <a href="/tags/%E4%BD%A0%E6%89%80%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84JS/" style="font-size: 15.1px;">你所不知道的JS</a> <a href="/tags/%E4%BD%A0%E6%89%80%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84js/" style="font-size: 14px;">你所不知道的js</a> <a href="/tags/%E4%BD%BF%E7%94%A8%E5%B1%80%E9%99%90/" style="font-size: 14px;">使用局限</a> <a href="/tags/%E5%81%9A%E8%87%AA%E5%B7%B1%E7%9A%84%E7%94%9F%E5%91%BD%E8%A8%AD%E8%A8%88%E5%B8%AB/" style="font-size: 14px;">做自己的生命設計師</a> <a href="/tags/%E5%85%A7%E8%81%9A/" style="font-size: 14px;">內聚</a> <a href="/tags/%E5%85%A7%E8%81%9A%E6%80%A7/" style="font-size: 14px;">內聚性</a> <a href="/tags/%E5%85%A8%E5%9F%9F%E8%AE%8A%E6%95%B8/" style="font-size: 14px;">全域變數</a> <a href="/tags/%E5%86%8D%E8%AE%80%E4%B8%80%E6%9C%AC%E6%9B%B8/" style="font-size: 15.1px;">再讀一本書</a> <a href="/tags/%E5%87%B1%E5%AE%87%E7%9A%93%E6%9C%88/" style="font-size: 14px;">凱宇皓月</a> <a href="/tags/%E5%88%86%E4%BA%AB/" style="font-size: 16.19px;">分享</a> <a href="/tags/%E5%89%8D%E7%BD%AE%E8%99%95%E7%90%86%E5%99%A8/" style="font-size: 14px;">前置處理器</a> <a href="/tags/%E5%8B%95%E7%95%AB%E7%89%B9%E6%95%88/" style="font-size: 14px;">動畫特效</a> <a href="/tags/%E5%8C%88%E7%89%99%E5%88%A9%E5%91%BD%E5%90%8D%E6%B3%95/" style="font-size: 14px;">匈牙利命名法</a> <a href="/tags/%E5%8D%81%E5%B9%B4%E4%B9%8B%E5%BE%8C%E6%88%90%E7%82%BA%E5%A4%A7%E5%B8%AB/" style="font-size: 14px;">十年之後成為大師</a> <a href="/tags/%E5%8F%A3%E8%80%B3%E7%9B%B8%E5%82%B3/" style="font-size: 14px;">口耳相傳</a> <a href="/tags/%E5%8F%B0%E5%8D%97/" style="font-size: 14px;">台南</a> <a href="/tags/%E5%91%BD%E5%90%8D/" style="font-size: 14px;">命名</a> <a href="/tags/%E5%92%8C%E9%81%93%E6%9C%8D%E8%AA%AA%E8%A9%B1/" style="font-size: 31.55px;">和道服說話</a> <a href="/tags/%E5%9B%9E%E9%A5%8B/" style="font-size: 14px;">回饋</a> <a href="/tags/%E5%9C%96%E8%A7%A3%E6%9F%94%E9%81%93%E4%B9%8B%E8%A1%93/" style="font-size: 29.35px;">圖解柔道之術</a> <a href="/tags/%E5%9C%98%E9%9A%8A%E6%BA%9D%E9%80%9A%E6%8A%80%E5%B7%A7/" style="font-size: 18.39px;">團隊溝通技巧</a> <a href="/tags/%E5%9C%A8%E9%81%93%E9%A4%A8%E7%9A%84%E6%97%A5%E5%AD%90/" style="font-size: 39.23px;">在道館的日子</a> <a href="/tags/%E5%A5%BD%E6%83%B3%E5%B7%A5%E4%BD%9C%E5%AE%A4/" style="font-size: 29.35px;">好想工作室</a> <a href="/tags/%E5%A5%BD%E6%83%B3%E5%B7%A5%E5%AE%A4/" style="font-size: 14px;">好想工室</a> <a href="/tags/%E5%AD%97%E5%9E%8B%E8%A8%AD%E5%AE%9A/" style="font-size: 20.58px;">字型設定</a> <a href="/tags/%E5%AD%B8%E5%93%A1/" style="font-size: 15.1px;">學員</a> <a href="/tags/%E5%AD%B8%E5%BE%92/" style="font-size: 14px;">學徒</a> <a href="/tags/%E5%AD%B8%E7%BF%92/" style="font-size: 14px;">學習</a> <a href="/tags/%E5%AE%8C%E7%BE%8E-camp-%E9%80%B2%E5%8C%96%E8%AB%96/" style="font-size: 15.1px;">完美 camp 進化論</a> <a href="/tags/%E5%AE%9A%E7%BE%A9/" style="font-size: 14px;">定義</a> <a href="/tags/%E5%AE%A3%E5%91%8A/" style="font-size: 14px;">宣告</a> <a href="/tags/%E5%AE%B6%E5%AE%B6%E6%9C%89%E6%9C%AC%E9%9B%A3%E5%94%B8%E7%9A%84%E7%B6%93/" style="font-size: 17.29px;">家家有本難唸的經</a> <a href="/tags/%E5%AE%B9%E5%99%A8/" style="font-size: 14px;">容器</a> <a href="/tags/%E5%B0%8D%E6%87%89%E6%80%A7/" style="font-size: 14px;">對應性</a> <a href="/tags/%E5%B0%8F%E6%97%85%E8%A1%8C/" style="font-size: 38.13px;">小旅行</a> <a href="/tags/%E5%B7%A5%E6%A5%AD%E9%A2%A8/" style="font-size: 14px;">工業風</a> <a href="/tags/%E5%BB%BA%E7%BD%AE/" style="font-size: 14px;">建置</a> <a href="/tags/%E5%BD%B1%E5%83%8F%E8%99%95%E7%90%86/" style="font-size: 14px;">影像處理</a> <a href="/tags/%E5%BE%8C%E6%90%96%E8%87%82/" style="font-size: 14px;">後搖臂</a> <a href="/tags/%E6%80%A6%E7%84%B6%E5%BF%83%E5%8B%95%E7%9A%84%E4%BA%BA%E7%94%9F%E6%95%B4%E7%90%86%E9%AD%94%E6%B3%95/" style="font-size: 16.19px;">怦然心動的人生整理魔法</a> <a href="/tags/%E6%83%B3%E7%9F%A5%E9%81%93%E5%97%8E%EF%BC%9F/" style="font-size: 14px;">想知道嗎？</a> <a href="/tags/%E6%89%8B%E6%8A%8A%E9%96%8B%E9%97%9C/" style="font-size: 14px;">手把開關</a> <a href="/tags/%E6%89%93%E9%80%A0%E8%BB%9F%E9%AB%94%E5%9C%98%E9%9A%8A/" style="font-size: 14px;">打造軟體團隊</a> <a href="/tags/%E6%8A%80%E8%A1%93%E5%82%B5/" style="font-size: 15.1px;">技術債</a> <a href="/tags/%E6%8A%B1%E6%80%A8VC6/" style="font-size: 31.55px;">抱怨VC6</a> <a href="/tags/%E6%8B%9B%E5%8B%9F/" style="font-size: 14px;">招募</a> <a href="/tags/%E6%8B%9B%E7%94%9F/" style="font-size: 19.48px;">招生</a> <a href="/tags/%E6%8C%87%E6%84%8F/" style="font-size: 14px;">指意</a> <a href="/tags/%E6%95%85%E9%9A%9C%E6%8E%92%E9%99%A4/" style="font-size: 14px;">故障排除</a> <a href="/tags/%E6%96%87%E4%BB%B6/" style="font-size: 14px;">文件</a> <a href="/tags/%E6%97%A5%E8%88%9E%E5%8F%B0%E5%8D%97/" style="font-size: 14px;">日舞台南</a> <a href="/tags/%E6%9C%8D%E4%B8%89%E7%9A%84%E6%97%A5%E5%AD%90/" style="font-size: 21.68px;">服三的日子</a> <a href="/tags/%E6%9D%B1%E5%B2%B8%E8%BB%8D%E6%97%85/" style="font-size: 31.55px;">東岸軍旅</a> <a href="/tags/%E6%9F%94%E9%81%93%E7%A4%BE%E8%88%87%E6%88%91/" style="font-size: 33.74px;">柔道社與我</a> <a href="/tags/%E6%A2%9D%E4%BB%B6%E7%B7%A8%E8%AD%AF/" style="font-size: 14px;">條件編譯</a> <a href="/tags/%E6%A6%82%E5%BF%B5%E6%A8%A1%E5%9E%8B/" style="font-size: 14px;">概念模型</a> <a href="/tags/%E6%A8%A1%E6%93%AC%E6%A1%88%E4%B8%BB/" style="font-size: 14px;">模擬案主</a> <a href="/tags/%E6%B2%92%E6%9C%89%E9%8A%80%E5%BD%88/" style="font-size: 14px;">沒有銀彈</a> <a href="/tags/%E6%B5%81%E6%B5%AA%E6%96%87%E7%AB%A0/" style="font-size: 46.9px;">流浪文章</a> <a href="/tags/%E6%B8%AC%E8%A9%A6%E5%B7%A5%E5%85%B7/" style="font-size: 14px;">測試工具</a> <a href="/tags/%E6%B9%AF%E7%91%AA%E6%A3%AE/" style="font-size: 14px;">湯瑪森</a> <a href="/tags/%E7%88%9B-code-%E6%94%B6%E9%9B%86%E5%99%A8/" style="font-size: 27.16px;">爛 code 收集器</a> <a href="/tags/%E7%88%AC%E8%9F%B2/" style="font-size: 14px;">爬蟲</a> <a href="/tags/%E7%89%88%E6%9C%AC%E6%8E%A7%E5%88%B6/" style="font-size: 19.48px;">版本控制</a> <a href="/tags/%E7%8B%BC%E8%A8%98%E4%BA%8B/" style="font-size: 43.61px;">狼記事</a> <a href="/tags/%E7%94%9F%E5%B9%B3%E8%99%95%E5%A5%B3%E7%A7%80%E4%B9%8B%E9%9B%BB%E8%85%A6%E8%A3%9D%E6%A9%9F/" style="font-size: 22.77px;">生平處女秀之電腦裝機</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E5%B0%8F%E4%BA%8B/" style="font-size: 14px;">生活小事</a> <a href="/tags/%E7%9B%B4%E6%B5%81-CDI/" style="font-size: 14px;">直流 CDI</a> <a href="/tags/%E7%9C%8B%E6%9B%B8/" style="font-size: 15.1px;">看書</a> <a href="/tags/%E7%9F%AD%E7%A2%BC/" style="font-size: 15.1px;">短碼</a> <a href="/tags/%E7%A0%94%E7%A9%B6%E6%89%80%E7%9A%84%E6%97%A5%E5%AD%90/" style="font-size: 30.45px;">研究所的日子</a> <a href="/tags/%E7%A4%BE%E5%A4%A7%E7%9A%84%E6%97%A5%E5%AD%90/" style="font-size: 28.26px;">社大的日子</a> <a href="/tags/%E7%A4%BE%E6%9C%8D%E7%A4%BE%E8%88%87%E6%88%91/" style="font-size: 44.71px;">社服社與我</a> <a href="/tags/%E7%A8%8B%E5%BC%8F%E7%A2%BC%E5%93%81%E8%B3%AA/" style="font-size: 14px;">程式碼品質</a> <a href="/tags/%E7%B3%99-code/" style="font-size: 40.32px;">糙 code</a> <a href="/tags/%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B/" style="font-size: 14px;">系統架構</a> <a href="/tags/%E7%B3%BB%E7%B5%B1%E8%A8%AD%E8%A8%88/" style="font-size: 14px;">系統設計</a> <a href="/tags/%E7%B6%B2%E8%AA%8C%E8%A8%98%E4%BA%8B/" style="font-size: 14px;">網誌記事</a> <a href="/tags/%E7%B6%B2%E9%A0%81%E5%88%87%E7%89%88/" style="font-size: 16.19px;">網頁切版</a> <a href="/tags/%E7%B6%B2%E9%A0%81%E5%89%8D%E7%AB%AF%E6%8A%80%E8%A1%93/" style="font-size: 18.39px;">網頁前端技術</a> <a href="/tags/%E8%80%A6%E5%90%88/" style="font-size: 14px;">耦合</a> <a href="/tags/%E8%81%96%E7%B6%93/" style="font-size: 14px;">聖經</a> <a href="/tags/%E8%85%A6%E5%8A%9B%E5%AF%86%E9%9B%86%E7%94%A2%E6%A5%AD%E7%9A%84%E4%BA%BA%E6%89%8D%E7%AE%A1%E7%90%86%E4%B9%8B%E9%81%93/" style="font-size: 14px;">腦力密集產業的人才管理之道</a> <a href="/tags/%E8%88%8A%E7%A7%8B%E8%AA%BF/" style="font-size: 17.29px;">舊秋調</a> <a href="/tags/%E8%97%9D%E8%A1%93/" style="font-size: 31.55px;">藝術</a> <a href="/tags/%E8%A1%8C%E5%88%97%E8%BC%B8%E5%85%A5%E6%B3%95/" style="font-size: 15.1px;">行列輸入法</a> <a href="/tags/%E8%A8%AD%E8%A8%88/" style="font-size: 32.65px;">設計</a> <a href="/tags/%E8%A8%AD%E8%A8%88%E5%B8%AB%E4%B9%8B%E8%B7%AF/" style="font-size: 14px;">設計師之路</a> <a href="/tags/%E8%A8%AD%E8%A8%88%E5%B8%AB%E7%9A%84%E8%B7%AF/" style="font-size: 34.84px;">設計師的路</a> <a href="/tags/%E8%A8%BB%E8%A7%A3/" style="font-size: 14px;">註解</a> <a href="/tags/%E8%A9%9E%E6%9B%B2%E5%92%AC%E5%90%88/" style="font-size: 14px;">詞曲咬合</a> <a href="/tags/%E8%B3%87%E6%96%99%E5%BA%AB/" style="font-size: 18.39px;">資料庫</a> <a href="/tags/%E8%B3%87%E6%96%99%E5%BA%AB%E6%AD%A3%E8%A6%8F%E5%89%87/" style="font-size: 14px;">資料庫正規則</a> <a href="/tags/%E8%B8%A9%E7%99%BC%E6%A1%BF/" style="font-size: 14px;">踩發桿</a> <a href="/tags/%E8%BD%89%E9%80%9F%E8%A1%A8/" style="font-size: 14px;">轉速表</a> <a href="/tags/%E8%BF%BD%E9%80%90%E6%88%91%E5%9C%A8%E5%A2%BE%E4%B8%81-%E5%A4%A9%E6%B0%A3%E6%99%B4/" style="font-size: 18.39px;">追逐我在墾丁*天氣晴</a> <a href="/tags/%E9%81%BF%E9%9C%87%E5%99%A8/" style="font-size: 14px;">避震器</a> <a href="/tags/%E9%87%8D%E6%A7%8B/" style="font-size: 16.19px;">重構</a> <a href="/tags/%E9%87%8E%E7%8B%BC/" style="font-size: 16.19px;">野狼</a> <a href="/tags/%E9%88%9E%E7%A5%90%E7%9A%84%E7%8D%A8%E7%AB%8B%E5%B1%B1%E5%85%A9%E5%A4%A9%E4%B8%80%E5%A4%9C%E9%9C%B2%E7%87%9F/" style="font-size: 17.29px;">鈞祐的獨立山兩天一夜露營</a> <a href="/tags/%E9%90%B5%E4%BA%BA%E8%B3%BD/" style="font-size: 14px;">鐵人賽</a> <a href="/tags/%E9%9B%BB%E5%AD%90DIY/" style="font-size: 15.1px;">電子DIY</a> <a href="/tags/%E9%9B%BB%E8%B7%AF/" style="font-size: 14px;">電路</a> <a href="/tags/%E9%9D%A2%E8%A9%A6/" style="font-size: 14px;">面試</a> <a href="/tags/%E9%9F%B3%E9%9F%BF%E6%8B%86%E8%A3%9D%E9%81%8E%E7%A8%8B/" style="font-size: 27.16px;">音響拆裝過程</a> <a href="/tags/%E9%A0%90%E8%A8%AD%E7%94%A8%E9%80%94/" style="font-size: 14px;">預設用途</a> <a href="/tags/%E9%AB%98%E5%93%81%E8%B3%AA/" style="font-size: 15.1px;">高品質</a> <a href="/tags/%E9%AB%98%E5%A3%93%E7%B7%9A%E5%9C%88-coil/" style="font-size: 14px;">高壓線圈 coil</a>
+    <a href="/tags/new-framework/" style="font-size: 17.19px;">.new framework</a> <a href="/tags/12th%E9%90%B5%E4%BA%BA%E8%B3%BD/" style="font-size: 40.56px;">12th鐵人賽</a> <a href="/tags/13th%E9%90%B5%E4%BA%BA%E8%B3%BD/" style="font-size: 40.56px;">13th鐵人賽</a> <a href="/tags/1597463007/" style="font-size: 14px;">1597463007</a> <a href="/tags/2018%E9%90%B5%E4%BA%BA%E8%B3%BD/" style="font-size: 42.69px;">2018鐵人賽</a> <a href="/tags/2019%E9%90%B5%E4%BA%BA%E8%B3%BD/" style="font-size: 40.56px;">2019鐵人賽</a> <a href="/tags/AI/" style="font-size: 14px;">AI</a> <a href="/tags/API-Doc/" style="font-size: 14px;">API Doc</a> <a href="/tags/Aglio/" style="font-size: 14px;">Aglio</a> <a href="/tags/Arduino/" style="font-size: 14px;">Arduino</a> <a href="/tags/Atom/" style="font-size: 16.13px;">Atom</a> <a href="/tags/Block/" style="font-size: 14px;">Block</a> <a href="/tags/Boost/" style="font-size: 16.13px;">Boost</a> <a href="/tags/Box-Model/" style="font-size: 14px;">Box Model</a> <a href="/tags/C-sharp/" style="font-size: 16.13px;">C sharp</a> <a href="/tags/CRUD/" style="font-size: 15.06px;">CRUD</a> <a href="/tags/CSS/" style="font-size: 36.31px;">CSS</a> <a href="/tags/CSS-Unit/" style="font-size: 14px;">CSS Unit</a> <a href="/tags/CSS3/" style="font-size: 14px;">CSS3</a> <a href="/tags/C-and-Cpp/" style="font-size: 48px;">C_and_Cpp</a> <a href="/tags/Code-Complete-2/" style="font-size: 25.69px;">Code Complete 2</a> <a href="/tags/Cpp%E6%B2%89%E6%80%9D%E9%8C%84/" style="font-size: 14px;">Cpp沉思錄</a> <a href="/tags/Design-Pattern/" style="font-size: 15.06px;">Design Pattern</a> <a href="/tags/Django/" style="font-size: 19.31px;">Django</a> <a href="/tags/ECMA-262/" style="font-size: 14px;">ECMA-262</a> <a href="/tags/ECMAScript/" style="font-size: 14px;">ECMAScript</a> <a href="/tags/Flex/" style="font-size: 16.13px;">Flex</a> <a href="/tags/Git/" style="font-size: 34.19px;">Git</a> <a href="/tags/HPX/" style="font-size: 14px;">HPX</a> <a href="/tags/HTML/" style="font-size: 17.19px;">HTML</a> <a href="/tags/Inline/" style="font-size: 16.13px;">Inline</a> <a href="/tags/JavaScript/" style="font-size: 31px;">JavaScript</a> <a href="/tags/Jenkins/" style="font-size: 19.31px;">Jenkins</a> <a href="/tags/KnR2/" style="font-size: 20.38px;">KnR2</a> <a href="/tags/LIFF/" style="font-size: 14px;">LIFF</a> <a href="/tags/LINE/" style="font-size: 14px;">LINE</a> <a href="/tags/MFC-controls/" style="font-size: 15.06px;">MFC controls</a> <a href="/tags/MOPCON/" style="font-size: 14px;">MOPCON</a> <a href="/tags/Media-Query/" style="font-size: 14px;">Media Query</a> <a href="/tags/OAuth/" style="font-size: 14px;">OAuth</a> <a href="/tags/Position/" style="font-size: 14px;">Position</a> <a href="/tags/Pseudo-elements/" style="font-size: 14px;">Pseudo-elements</a> <a href="/tags/RWD/" style="font-size: 16.13px;">RWD</a> <a href="/tags/Raspberry-Pi-4/" style="font-size: 17.19px;">Raspberry Pi 4</a> <a href="/tags/Render-tree/" style="font-size: 15.06px;">Render tree</a> <a href="/tags/Rulest-Order/" style="font-size: 14px;">Rulest Order</a> <a href="/tags/SVN/" style="font-size: 14px;">SVN</a> <a href="/tags/Selector/" style="font-size: 18.25px;">Selector</a> <a href="/tags/Sliverlight/" style="font-size: 16.13px;">Sliverlight</a> <a href="/tags/Specificity/" style="font-size: 14px;">Specificity</a> <a href="/tags/TC39/" style="font-size: 14px;">TC39</a> <a href="/tags/TDD/" style="font-size: 27.81px;">TDD</a> <a href="/tags/TED/" style="font-size: 15.06px;">TED</a> <a href="/tags/TED%E7%89%B9%E5%8D%80/" style="font-size: 35.25px;">TED特區</a> <a href="/tags/Transition/" style="font-size: 15.06px;">Transition</a> <a href="/tags/Ubuntu/" style="font-size: 22.5px;">Ubuntu</a> <a href="/tags/Vendor-Prefix/" style="font-size: 14px;">Vendor Prefix</a> <a href="/tags/WIN32-API-MFC/" style="font-size: 41.63px;">WIN32 API/MFC</a> <a href="/tags/XML/" style="font-size: 14px;">XML</a> <a href="/tags/XPath/" style="font-size: 14px;">XPath</a> <a href="/tags/XSLT/" style="font-size: 14px;">XSLT</a> <a href="/tags/Xilinx/" style="font-size: 18.25px;">Xilinx</a> <a href="/tags/amos/" style="font-size: 14px;">amos</a> <a href="/tags/angular1/" style="font-size: 14px;">angular1</a> <a href="/tags/angularjs/" style="font-size: 22.5px;">angularjs</a> <a href="/tags/animation/" style="font-size: 16.13px;">animation</a> <a href="/tags/api/" style="font-size: 15.06px;">api</a> <a href="/tags/array-methods/" style="font-size: 14px;">array methods</a> <a href="/tags/assertion/" style="font-size: 14px;">assertion</a> <a href="/tags/async/" style="font-size: 15.06px;">async</a> <a href="/tags/awk/" style="font-size: 14px;">awk</a> <a href="/tags/axios/" style="font-size: 15.06px;">axios</a> <a href="/tags/babel/" style="font-size: 14px;">babel</a> <a href="/tags/background/" style="font-size: 14px;">background</a> <a href="/tags/bash/" style="font-size: 14px;">bash</a> <a href="/tags/bem/" style="font-size: 14px;">bem</a> <a href="/tags/blogger/" style="font-size: 14px;">blogger</a> <a href="/tags/body/" style="font-size: 14px;">body</a> <a href="/tags/bootstrap/" style="font-size: 14px;">bootstrap</a> <a href="/tags/bootstrapvue/" style="font-size: 14px;">bootstrapvue</a> <a href="/tags/border/" style="font-size: 14px;">border</a> <a href="/tags/botton-up/" style="font-size: 14px;">botton up</a> <a href="/tags/bugTracker/" style="font-size: 14px;">bugTracker</a> <a href="/tags/callback/" style="font-size: 15.06px;">callback</a> <a href="/tags/canvas/" style="font-size: 14px;">canvas</a> <a href="/tags/chatbot/" style="font-size: 17.19px;">chatbot</a> <a href="/tags/cloud-fonts/" style="font-size: 14px;">cloud fonts</a> <a href="/tags/code-complete/" style="font-size: 14px;">code complete</a> <a href="/tags/code-golf/" style="font-size: 14px;">code golf</a> <a href="/tags/component/" style="font-size: 17.19px;">component</a> <a href="/tags/controller/" style="font-size: 14px;">controller</a> <a href="/tags/cpp/" style="font-size: 14px;">cpp</a> <a href="/tags/css/" style="font-size: 16.13px;">css</a> <a href="/tags/css-loader/" style="font-size: 14px;">css-loader</a> <a href="/tags/database/" style="font-size: 17.19px;">database</a> <a href="/tags/design-pattern/" style="font-size: 14px;">design pattern</a> <a href="/tags/developer-experience/" style="font-size: 14px;">developer experience</a> <a href="/tags/display/" style="font-size: 15.06px;">display</a> <a href="/tags/docker/" style="font-size: 16.13px;">docker</a> <a href="/tags/docsify/" style="font-size: 14px;">docsify</a> <a href="/tags/e2e/" style="font-size: 14px;">e2e</a> <a href="/tags/env/" style="font-size: 14px;">env</a> <a href="/tags/eslint/" style="font-size: 14px;">eslint</a> <a href="/tags/excel-class/" style="font-size: 14px;">excel class</a> <a href="/tags/exception/" style="font-size: 14px;">exception</a> <a href="/tags/exporess/" style="font-size: 14px;">exporess</a> <a href="/tags/express/" style="font-size: 15.06px;">express</a> <a href="/tags/facebook/" style="font-size: 17.19px;">facebook</a> <a href="/tags/file-api/" style="font-size: 15.06px;">file api</a> <a href="/tags/file-loader/" style="font-size: 14px;">file-loader</a> <a href="/tags/filter/" style="font-size: 14px;">filter</a> <a href="/tags/flex-grow/" style="font-size: 14px;">flex-grow</a> <a href="/tags/flex-shrink/" style="font-size: 14px;">flex-shrink</a> <a href="/tags/float/" style="font-size: 14px;">float</a> <a href="/tags/fontawesome/" style="font-size: 14px;">fontawesome</a> <a href="/tags/for-loop/" style="font-size: 14px;">for-loop</a> <a href="/tags/foreign-key/" style="font-size: 16.13px;">foreign key</a> <a href="/tags/function/" style="font-size: 16.13px;">function</a> <a href="/tags/git/" style="font-size: 18.25px;">git</a> <a href="/tags/git-log/" style="font-size: 14px;">git log</a> <a href="/tags/git-reset/" style="font-size: 14px;">git reset</a> <a href="/tags/git-ftp/" style="font-size: 14px;">git-ftp</a> <a href="/tags/gitalk/" style="font-size: 14px;">gitalk</a> <a href="/tags/god-object/" style="font-size: 14px;">god object</a> <a href="/tags/google/" style="font-size: 15.06px;">google</a> <a href="/tags/gulp/" style="font-size: 14px;">gulp</a> <a href="/tags/hackmd/" style="font-size: 15.06px;">hackmd</a> <a href="/tags/hash/" style="font-size: 14px;">hash</a> <a href="/tags/heroku/" style="font-size: 14px;">heroku</a> <a href="/tags/hexo/" style="font-size: 29.94px;">hexo</a> <a href="/tags/hpx-%E5%8F%B0%E5%8D%97%E8%AE%80%E6%9B%B8%E6%9C%83/" style="font-size: 14px;">hpx 台南讀書會</a> <a href="/tags/http/" style="font-size: 14px;">http</a> <a href="/tags/https/" style="font-size: 15.06px;">https</a> <a href="/tags/husky/" style="font-size: 14px;">husky</a> <a href="/tags/ieee754/" style="font-size: 14px;">ieee754</a> <a href="/tags/if/" style="font-size: 15.06px;">if</a> <a href="/tags/if-else/" style="font-size: 14px;">if-else</a> <a href="/tags/if-else-if/" style="font-size: 14px;">if-else-if</a> <a href="/tags/import/" style="font-size: 14px;">import</a> <a href="/tags/iview/" style="font-size: 14px;">iview</a> <a href="/tags/ivuew/" style="font-size: 14px;">ivuew</a> <a href="/tags/javascript/" style="font-size: 45.88px;">javascript</a> <a href="/tags/jest/" style="font-size: 24.63px;">jest</a> <a href="/tags/jquery/" style="font-size: 14px;">jquery</a> <a href="/tags/json/" style="font-size: 14px;">json</a> <a href="/tags/kata/" style="font-size: 14px;">kata</a> <a href="/tags/keyframes/" style="font-size: 15.06px;">keyframes</a> <a href="/tags/linux/" style="font-size: 14px;">linux</a> <a href="/tags/login/" style="font-size: 14px;">login</a> <a href="/tags/magic-number/" style="font-size: 14px;">magic number</a> <a href="/tags/mariadb/" style="font-size: 18.25px;">mariadb</a> <a href="/tags/markdown/" style="font-size: 18.25px;">markdown</a> <a href="/tags/mentor/" style="font-size: 16.13px;">mentor</a> <a href="/tags/migration/" style="font-size: 16.13px;">migration</a> <a href="/tags/mixin/" style="font-size: 14px;">mixin</a> <a href="/tags/mock/" style="font-size: 14px;">mock</a> <a href="/tags/model/" style="font-size: 15.06px;">model</a> <a href="/tags/monent/" style="font-size: 14px;">monent</a> <a href="/tags/mopcon/" style="font-size: 14px;">mopcon</a> <a href="/tags/nginx/" style="font-size: 15.06px;">nginx</a> <a href="/tags/ngork/" style="font-size: 14px;">ngork</a> <a href="/tags/node-sass/" style="font-size: 14px;">node-sass</a> <a href="/tags/nodejs/" style="font-size: 24.63px;">nodejs</a> <a href="/tags/npm/" style="font-size: 16.13px;">npm</a> <a href="/tags/oo/" style="font-size: 14px;">oo</a> <a href="/tags/opacity/" style="font-size: 14px;">opacity</a> <a href="/tags/orm/" style="font-size: 17.19px;">orm</a> <a href="/tags/outline/" style="font-size: 14px;">outline</a> <a href="/tags/pm2/" style="font-size: 14px;">pm2</a> <a href="/tags/postman/" style="font-size: 14px;">postman</a> <a href="/tags/prettier/" style="font-size: 15.06px;">prettier</a> <a href="/tags/promise/" style="font-size: 15.06px;">promise</a> <a href="/tags/protractor/" style="font-size: 14px;">protractor</a> <a href="/tags/proxy/" style="font-size: 14px;">proxy</a> <a href="/tags/pure-component/" style="font-size: 14px;">pure component</a> <a href="/tags/python/" style="font-size: 22.5px;">python</a> <a href="/tags/sass/" style="font-size: 14px;">sass</a> <a href="/tags/sequelize/" style="font-size: 25.69px;">sequelize</a> <a href="/tags/shell/" style="font-size: 16.13px;">shell</a> <a href="/tags/short-coding/" style="font-size: 14px;">short coding</a> <a href="/tags/sign-in/" style="font-size: 14px;">sign-in</a> <a href="/tags/slot/" style="font-size: 14px;">slot</a> <a href="/tags/spaghetti-code/" style="font-size: 14px;">spaghetti code</a> <a href="/tags/spy/" style="font-size: 14px;">spy</a> <a href="/tags/ssl/" style="font-size: 14px;">ssl</a> <a href="/tags/static/" style="font-size: 14px;">static</a> <a href="/tags/stub/" style="font-size: 14px;">stub</a> <a href="/tags/sublime-text2/" style="font-size: 23.56px;">sublime text2</a> <a href="/tags/swap/" style="font-size: 14px;">swap</a> <a href="/tags/swing-dance/" style="font-size: 14px;">swing dance</a> <a href="/tags/tc39/" style="font-size: 14px;">tc39</a> <a href="/tags/test-double/" style="font-size: 14px;">test double</a> <a href="/tags/top-down/" style="font-size: 14px;">top down</a> <a href="/tags/training-camp/" style="font-size: 37.38px;">training camp</a> <a href="/tags/transition/" style="font-size: 14px;">transition</a> <a href="/tags/unit-test/" style="font-size: 14px;">unit test</a> <a href="/tags/unit-testing/" style="font-size: 15.06px;">unit testing</a> <a href="/tags/v-model/" style="font-size: 14px;">v-model</a> <a href="/tags/vee-validate/" style="font-size: 14px;">vee-validate</a> <a href="/tags/viewport/" style="font-size: 14px;">viewport</a> <a href="/tags/visibility/" style="font-size: 14px;">visibility</a> <a href="/tags/vue/" style="font-size: 43.75px;">vue</a> <a href="/tags/vue-cli/" style="font-size: 15.06px;">vue-cli</a> <a href="/tags/vue-loader/" style="font-size: 14px;">vue-loader</a> <a href="/tags/vue-masonry/" style="font-size: 14px;">vue-masonry</a> <a href="/tags/vue-router/" style="font-size: 16.13px;">vue-router</a> <a href="/tags/vue-slot/" style="font-size: 14px;">vue-slot</a> <a href="/tags/vue-js/" style="font-size: 40.56px;">vue.js</a> <a href="/tags/vue-js%E9%80%B2%E9%9A%8E%E5%BF%83%E6%B3%95/" style="font-size: 14px;">vue.js進階心法</a> <a href="/tags/vuex/" style="font-size: 16.13px;">vuex</a> <a href="/tags/w3c/" style="font-size: 14px;">w3c</a> <a href="/tags/web/" style="font-size: 14px;">web</a> <a href="/tags/web-camp/" style="font-size: 23.56px;">web camp</a> <a href="/tags/webpack/" style="font-size: 28.88px;">webpack</a> <a href="/tags/webpack-loader/" style="font-size: 14px;">webpack loader</a> <a href="/tags/whatwg/" style="font-size: 14px;">whatwg</a> <a href="/tags/which/" style="font-size: 14px;">which</a> <a href="/tags/wiki/" style="font-size: 24.63px;">wiki</a> <a href="/tags/zip/" style="font-size: 14px;">zip</a> <a href="/tags/zsh/" style="font-size: 14px;">zsh</a> <a href="/tags/%E4%B8%83%E8%82%A1%E5%AE%9B%E8%93%81%E5%AE%B6%E5%85%A9%E5%A4%A9%E4%B8%80%E5%A4%9C/" style="font-size: 19.31px;">七股宛蓁家兩天一夜</a> <a href="/tags/%E4%B8%89%E7%9B%B8%E6%95%B4%E6%B5%81/" style="font-size: 14px;">三相整流</a> <a href="/tags/%E4%B8%89%E7%9B%B8%E7%99%BC%E9%9B%BB/" style="font-size: 15.06px;">三相發電</a> <a href="/tags/%E4%B8%8D%E9%81%A9%E4%BB%BB/" style="font-size: 14px;">不適任</a> <a href="/tags/%E4%B8%AD%E6%9F%B1/" style="font-size: 14px;">中柱</a> <a href="/tags/%E4%BA%BA%E5%8A%9B%E8%B3%87%E6%BA%90/" style="font-size: 15.06px;">人力資源</a> <a href="/tags/%E4%BA%BA%E6%9C%88%E7%A5%9E%E8%A9%B1/" style="font-size: 19.31px;">人月神話</a> <a href="/tags/%E4%BA%BA%E6%A9%9F%E4%BA%92%E5%8B%95/" style="font-size: 14px;">人機互動</a> <a href="/tags/%E4%BD%A0%E6%89%80%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84JS/" style="font-size: 15.06px;">你所不知道的JS</a> <a href="/tags/%E4%BD%A0%E6%89%80%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84js/" style="font-size: 14px;">你所不知道的js</a> <a href="/tags/%E4%BD%BF%E7%94%A8%E5%B1%80%E9%99%90/" style="font-size: 14px;">使用局限</a> <a href="/tags/%E5%81%9A%E8%87%AA%E5%B7%B1%E7%9A%84%E7%94%9F%E5%91%BD%E8%A8%AD%E8%A8%88%E5%B8%AB/" style="font-size: 14px;">做自己的生命設計師</a> <a href="/tags/%E5%85%A7%E8%81%9A/" style="font-size: 14px;">內聚</a> <a href="/tags/%E5%85%A7%E8%81%9A%E6%80%A7/" style="font-size: 14px;">內聚性</a> <a href="/tags/%E5%85%A8%E5%9F%9F%E8%AE%8A%E6%95%B8/" style="font-size: 14px;">全域變數</a> <a href="/tags/%E5%86%8D%E8%AE%80%E4%B8%80%E6%9C%AC%E6%9B%B8/" style="font-size: 15.06px;">再讀一本書</a> <a href="/tags/%E5%87%B1%E5%AE%87%E7%9A%93%E6%9C%88/" style="font-size: 14px;">凱宇皓月</a> <a href="/tags/%E5%88%86%E4%BA%AB/" style="font-size: 16.13px;">分享</a> <a href="/tags/%E5%89%8D%E7%BD%AE%E8%99%95%E7%90%86%E5%99%A8/" style="font-size: 14px;">前置處理器</a> <a href="/tags/%E5%8B%95%E7%95%AB%E7%89%B9%E6%95%88/" style="font-size: 14px;">動畫特效</a> <a href="/tags/%E5%8C%88%E7%89%99%E5%88%A9%E5%91%BD%E5%90%8D%E6%B3%95/" style="font-size: 14px;">匈牙利命名法</a> <a href="/tags/%E5%8D%81%E5%B9%B4%E4%B9%8B%E5%BE%8C%E6%88%90%E7%82%BA%E5%A4%A7%E5%B8%AB/" style="font-size: 14px;">十年之後成為大師</a> <a href="/tags/%E5%8F%A3%E8%80%B3%E7%9B%B8%E5%82%B3/" style="font-size: 14px;">口耳相傳</a> <a href="/tags/%E5%8F%B0%E5%8D%97/" style="font-size: 14px;">台南</a> <a href="/tags/%E5%91%BD%E5%90%8D/" style="font-size: 14px;">命名</a> <a href="/tags/%E5%92%8C%E9%81%93%E6%9C%8D%E8%AA%AA%E8%A9%B1/" style="font-size: 31px;">和道服說話</a> <a href="/tags/%E5%9B%9E%E9%A5%8B/" style="font-size: 14px;">回饋</a> <a href="/tags/%E5%9C%96%E8%A7%A3%E6%9F%94%E9%81%93%E4%B9%8B%E8%A1%93/" style="font-size: 28.88px;">圖解柔道之術</a> <a href="/tags/%E5%9C%98%E9%9A%8A%E6%BA%9D%E9%80%9A%E6%8A%80%E5%B7%A7/" style="font-size: 18.25px;">團隊溝通技巧</a> <a href="/tags/%E5%9C%A8%E9%81%93%E9%A4%A8%E7%9A%84%E6%97%A5%E5%AD%90/" style="font-size: 39.5px;">在道館的日子</a> <a href="/tags/%E5%A5%BD%E6%83%B3%E5%B7%A5%E4%BD%9C%E5%AE%A4/" style="font-size: 28.88px;">好想工作室</a> <a href="/tags/%E5%A5%BD%E6%83%B3%E5%B7%A5%E5%AE%A4/" style="font-size: 14px;">好想工室</a> <a href="/tags/%E5%AD%97%E5%9E%8B%E8%A8%AD%E5%AE%9A/" style="font-size: 20.38px;">字型設定</a> <a href="/tags/%E5%AD%B8%E5%93%A1/" style="font-size: 15.06px;">學員</a> <a href="/tags/%E5%AD%B8%E5%BE%92/" style="font-size: 14px;">學徒</a> <a href="/tags/%E5%AD%B8%E7%BF%92/" style="font-size: 15.06px;">學習</a> <a href="/tags/%E5%AE%8C%E7%BE%8E-camp-%E9%80%B2%E5%8C%96%E8%AB%96/" style="font-size: 15.06px;">完美 camp 進化論</a> <a href="/tags/%E5%AE%9A%E7%BE%A9/" style="font-size: 14px;">定義</a> <a href="/tags/%E5%AE%A3%E5%91%8A/" style="font-size: 14px;">宣告</a> <a href="/tags/%E5%AE%B6%E5%AE%B6%E6%9C%89%E6%9C%AC%E9%9B%A3%E5%94%B8%E7%9A%84%E7%B6%93/" style="font-size: 17.19px;">家家有本難唸的經</a> <a href="/tags/%E5%AE%B9%E5%99%A8/" style="font-size: 14px;">容器</a> <a href="/tags/%E5%B0%8D%E6%87%89%E6%80%A7/" style="font-size: 14px;">對應性</a> <a href="/tags/%E5%B0%8F%E6%97%85%E8%A1%8C/" style="font-size: 38.44px;">小旅行</a> <a href="/tags/%E5%B7%A5%E6%A5%AD%E9%A2%A8/" style="font-size: 14px;">工業風</a> <a href="/tags/%E5%BB%BA%E7%BD%AE/" style="font-size: 14px;">建置</a> <a href="/tags/%E5%BD%B1%E5%83%8F%E8%99%95%E7%90%86/" style="font-size: 14px;">影像處理</a> <a href="/tags/%E5%BE%8C%E6%90%96%E8%87%82/" style="font-size: 14px;">後搖臂</a> <a href="/tags/%E6%80%A6%E7%84%B6%E5%BF%83%E5%8B%95%E7%9A%84%E4%BA%BA%E7%94%9F%E6%95%B4%E7%90%86%E9%AD%94%E6%B3%95/" style="font-size: 16.13px;">怦然心動的人生整理魔法</a> <a href="/tags/%E6%83%B3%E7%9F%A5%E9%81%93%E5%97%8E%EF%BC%9F/" style="font-size: 14px;">想知道嗎？</a> <a href="/tags/%E6%89%8B%E6%8A%8A%E9%96%8B%E9%97%9C/" style="font-size: 14px;">手把開關</a> <a href="/tags/%E6%89%93%E9%80%A0%E8%BB%9F%E9%AB%94%E5%9C%98%E9%9A%8A/" style="font-size: 14px;">打造軟體團隊</a> <a href="/tags/%E6%8A%80%E8%A1%93%E5%82%B5/" style="font-size: 15.06px;">技術債</a> <a href="/tags/%E6%8A%B1%E6%80%A8VC6/" style="font-size: 31px;">抱怨VC6</a> <a href="/tags/%E6%8B%9B%E5%8B%9F/" style="font-size: 14px;">招募</a> <a href="/tags/%E6%8B%9B%E7%94%9F/" style="font-size: 19.31px;">招生</a> <a href="/tags/%E6%8C%87%E6%84%8F/" style="font-size: 14px;">指意</a> <a href="/tags/%E6%95%85%E9%9A%9C%E6%8E%92%E9%99%A4/" style="font-size: 14px;">故障排除</a> <a href="/tags/%E6%96%87%E4%BB%B6/" style="font-size: 14px;">文件</a> <a href="/tags/%E6%97%A5%E8%88%9E%E5%8F%B0%E5%8D%97/" style="font-size: 14px;">日舞台南</a> <a href="/tags/%E6%9C%8D%E4%B8%89%E7%9A%84%E6%97%A5%E5%AD%90/" style="font-size: 21.44px;">服三的日子</a> <a href="/tags/%E6%9D%B1%E5%B2%B8%E8%BB%8D%E6%97%85/" style="font-size: 31px;">東岸軍旅</a> <a href="/tags/%E6%9F%94%E9%81%93%E7%A4%BE%E8%88%87%E6%88%91/" style="font-size: 33.13px;">柔道社與我</a> <a href="/tags/%E6%A2%9D%E4%BB%B6%E7%B7%A8%E8%AD%AF/" style="font-size: 14px;">條件編譯</a> <a href="/tags/%E6%A6%82%E5%BF%B5%E6%A8%A1%E5%9E%8B/" style="font-size: 14px;">概念模型</a> <a href="/tags/%E6%A8%A1%E6%93%AC%E6%A1%88%E4%B8%BB/" style="font-size: 14px;">模擬案主</a> <a href="/tags/%E6%B2%92%E6%9C%89%E9%8A%80%E5%BD%88/" style="font-size: 14px;">沒有銀彈</a> <a href="/tags/%E6%B5%81%E6%B5%AA%E6%96%87%E7%AB%A0/" style="font-size: 46.94px;">流浪文章</a> <a href="/tags/%E6%B8%AC%E8%A9%A6%E5%B7%A5%E5%85%B7/" style="font-size: 14px;">測試工具</a> <a href="/tags/%E6%B9%AF%E7%91%AA%E6%A3%AE/" style="font-size: 14px;">湯瑪森</a> <a href="/tags/%E7%88%9B-code-%E6%94%B6%E9%9B%86%E5%99%A8/" style="font-size: 26.75px;">爛 code 收集器</a> <a href="/tags/%E7%88%AC%E8%9F%B2/" style="font-size: 14px;">爬蟲</a> <a href="/tags/%E7%89%88%E6%9C%AC%E6%8E%A7%E5%88%B6/" style="font-size: 19.31px;">版本控制</a> <a href="/tags/%E7%8B%BC%E8%A8%98%E4%BA%8B/" style="font-size: 43.75px;">狼記事</a> <a href="/tags/%E7%94%9F%E5%B9%B3%E8%99%95%E5%A5%B3%E7%A7%80%E4%B9%8B%E9%9B%BB%E8%85%A6%E8%A3%9D%E6%A9%9F/" style="font-size: 22.5px;">生平處女秀之電腦裝機</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E5%B0%8F%E4%BA%8B/" style="font-size: 14px;">生活小事</a> <a href="/tags/%E7%9B%B4%E6%B5%81-CDI/" style="font-size: 14px;">直流 CDI</a> <a href="/tags/%E7%9C%8B%E6%9B%B8/" style="font-size: 15.06px;">看書</a> <a href="/tags/%E7%9F%AD%E7%A2%BC/" style="font-size: 15.06px;">短碼</a> <a href="/tags/%E7%A0%94%E7%A9%B6%E6%89%80%E7%9A%84%E6%97%A5%E5%AD%90/" style="font-size: 29.94px;">研究所的日子</a> <a href="/tags/%E7%A4%BE%E5%A4%A7%E7%9A%84%E6%97%A5%E5%AD%90/" style="font-size: 27.81px;">社大的日子</a> <a href="/tags/%E7%A4%BE%E6%9C%8D%E7%A4%BE%E8%88%87%E6%88%91/" style="font-size: 44.81px;">社服社與我</a> <a href="/tags/%E7%A8%8B%E5%BC%8F%E7%A2%BC%E5%93%81%E8%B3%AA/" style="font-size: 14px;">程式碼品質</a> <a href="/tags/%E7%B3%99-code/" style="font-size: 40.56px;">糙 code</a> <a href="/tags/%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B/" style="font-size: 14px;">系統架構</a> <a href="/tags/%E7%B3%BB%E7%B5%B1%E8%A8%AD%E8%A8%88/" style="font-size: 14px;">系統設計</a> <a href="/tags/%E7%B6%B2%E8%AA%8C%E8%A8%98%E4%BA%8B/" style="font-size: 14px;">網誌記事</a> <a href="/tags/%E7%B6%B2%E9%A0%81%E5%88%87%E7%89%88/" style="font-size: 16.13px;">網頁切版</a> <a href="/tags/%E7%B6%B2%E9%A0%81%E5%89%8D%E7%AB%AF%E6%8A%80%E8%A1%93/" style="font-size: 18.25px;">網頁前端技術</a> <a href="/tags/%E8%80%A6%E5%90%88/" style="font-size: 14px;">耦合</a> <a href="/tags/%E8%81%96%E7%B6%93/" style="font-size: 14px;">聖經</a> <a href="/tags/%E8%85%A6%E5%8A%9B%E5%AF%86%E9%9B%86%E7%94%A2%E6%A5%AD%E7%9A%84%E4%BA%BA%E6%89%8D%E7%AE%A1%E7%90%86%E4%B9%8B%E9%81%93/" style="font-size: 14px;">腦力密集產業的人才管理之道</a> <a href="/tags/%E8%88%8A%E7%A7%8B%E8%AA%BF/" style="font-size: 17.19px;">舊秋調</a> <a href="/tags/%E8%97%9D%E8%A1%93/" style="font-size: 31px;">藝術</a> <a href="/tags/%E8%A1%8C%E5%88%97%E8%BC%B8%E5%85%A5%E6%B3%95/" style="font-size: 15.06px;">行列輸入法</a> <a href="/tags/%E8%A8%AD%E8%A8%88/" style="font-size: 32.06px;">設計</a> <a href="/tags/%E8%A8%AD%E8%A8%88%E5%B8%AB%E4%B9%8B%E8%B7%AF/" style="font-size: 14px;">設計師之路</a> <a href="/tags/%E8%A8%AD%E8%A8%88%E5%B8%AB%E7%9A%84%E8%B7%AF/" style="font-size: 34.19px;">設計師的路</a> <a href="/tags/%E8%A8%BB%E8%A7%A3/" style="font-size: 14px;">註解</a> <a href="/tags/%E8%A9%9E%E6%9B%B2%E5%92%AC%E5%90%88/" style="font-size: 14px;">詞曲咬合</a> <a href="/tags/%E8%B3%87%E6%96%99%E5%BA%AB/" style="font-size: 18.25px;">資料庫</a> <a href="/tags/%E8%B3%87%E6%96%99%E5%BA%AB%E6%AD%A3%E8%A6%8F%E5%89%87/" style="font-size: 14px;">資料庫正規則</a> <a href="/tags/%E8%B8%A9%E7%99%BC%E6%A1%BF/" style="font-size: 14px;">踩發桿</a> <a href="/tags/%E8%BD%89%E9%80%9F%E8%A1%A8/" style="font-size: 14px;">轉速表</a> <a href="/tags/%E8%BF%BD%E9%80%90%E6%88%91%E5%9C%A8%E5%A2%BE%E4%B8%81-%E5%A4%A9%E6%B0%A3%E6%99%B4/" style="font-size: 18.25px;">追逐我在墾丁*天氣晴</a> <a href="/tags/%E9%81%BF%E9%9C%87%E5%99%A8/" style="font-size: 14px;">避震器</a> <a href="/tags/%E9%87%8D%E6%A7%8B/" style="font-size: 16.13px;">重構</a> <a href="/tags/%E9%87%8E%E7%8B%BC/" style="font-size: 16.13px;">野狼</a> <a href="/tags/%E9%88%9E%E7%A5%90%E7%9A%84%E7%8D%A8%E7%AB%8B%E5%B1%B1%E5%85%A9%E5%A4%A9%E4%B8%80%E5%A4%9C%E9%9C%B2%E7%87%9F/" style="font-size: 17.19px;">鈞祐的獨立山兩天一夜露營</a> <a href="/tags/%E9%90%B5%E4%BA%BA%E8%B3%BD/" style="font-size: 14px;">鐵人賽</a> <a href="/tags/%E9%9B%BB%E5%AD%90DIY/" style="font-size: 15.06px;">電子DIY</a> <a href="/tags/%E9%9B%BB%E8%B7%AF/" style="font-size: 14px;">電路</a> <a href="/tags/%E9%9D%A2%E8%A9%A6/" style="font-size: 14px;">面試</a> <a href="/tags/%E9%9F%B3%E9%9F%BF%E6%8B%86%E8%A3%9D%E9%81%8E%E7%A8%8B/" style="font-size: 26.75px;">音響拆裝過程</a> <a href="/tags/%E9%A0%90%E8%A8%AD%E7%94%A8%E9%80%94/" style="font-size: 14px;">預設用途</a> <a href="/tags/%E9%AB%98%E5%93%81%E8%B3%AA/" style="font-size: 15.06px;">高品質</a> <a href="/tags/%E9%AB%98%E5%A3%93%E7%B7%9A%E5%9C%88-coil/" style="font-size: 14px;">高壓線圈 coil</a>
 
 
                 <footer>

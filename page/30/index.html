@@ -142,199 +142,264 @@
         </header>
         
             
-                <li>本文永久連結: <a href="https://dwatow.github.io/2017/06-14-hexo/change-hexo-filter/">https://dwatow.github.io/2017/06-14-hexo/change-hexo-filter/</a></li>
+                <li>本文永久連結: <a href="https://dwatow.github.io/2017/06-16-facebook/fb-messenger-chatbot-first/">https://dwatow.github.io/2017/06-16-facebook/fb-messenger-chatbot-first/</a></li>
                 <li>
                     <article class='ContentView'>
     <header class='PageTitle'>
-        <h1>修改 Hexo 程式碼區段 後處理</h1>
+        <h1>初探Facebook Messager 聊天機器人</h1>
     </header>
     <section>
     
   <div id="toc" class="toc-article">
-    <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9-hexo%E7%A8%8B%E5%BC%8F%E7%A2%BC%E5%8D%80%E6%AE%B5-%E5%BE%8C%E8%99%95%E7%90%86"><span class="toc-text">修改 Hexo程式碼區段 後處理</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%95%8F%E9%A1%8C%E6%8F%8F%E8%BF%B0"><span class="toc-text">問題描述</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#markdown"><span class="toc-text">markdown</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#hexo%E7%9A%84%E7%B5%90%E6%9E%9C%E6%98%AF%E9%80%99%E6%A8%A3"><span class="toc-text">HEXO的結果是這樣</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#markdown-it-demo-web-%E7%B5%90%E6%9E%9C%E5%A6%82%E4%B8%8B"><span class="toc-text">markdown-it demo web 結果如下</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%BE%E7%A8%8B%E5%BC%8F%E7%A2%BC"><span class="toc-text">找程式碼</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#hexo-util"><span class="toc-text">hexo-util</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#hexo"><span class="toc-text">hexo</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E7%A8%8B%E5%BC%8F"><span class="toc-text">修改程式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BF%9D%E6%8C%81%E7%A8%8B%E5%BC%8F%E7%A2%BC%E6%8C%87%E5%AE%9A%E5%8F%83%E6%95%B8"><span class="toc-text">保持程式碼指定參數</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#markdown%E5%8B%95%E6%85%8B%E6%8C%87%E5%AE%9A%E8%A1%8C%E8%99%9F%E4%BD%BF%E7%94%A8%E7%9A%84%E6%83%85%E6%B3%81"><span class="toc-text">markdown動態指定行號使用的情況</span></a></li></ol></li></ol></li></ol>
+    <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%88%9D%E6%8E%A2facebook-messager-%E8%81%8A%E5%A4%A9%E6%A9%9F%E5%99%A8%E4%BA%BA"><span class="toc-text">初探Facebook Messager 聊天機器人</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8B%E5%89%8D%E6%BA%96%E5%82%99"><span class="toc-text">事前準備</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%B7%E8%A1%8Cngrok"><span class="toc-text">執行ngrok</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BB%BA%E7%AB%8B-webhook"><span class="toc-text">建立 webhook</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9C%8B%E7%9C%8Bfacebook%E5%82%B3%E4%BB%80%E9%BA%BC%E9%81%8E%E4%BE%86"><span class="toc-text">看看facebook傳什麼過來</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BB%BA%E7%AB%8B%E6%A9%9F%E5%99%A8%E4%BA%BA%E9%81%8B%E4%BD%9C%E7%9A%84-service"><span class="toc-text">建立機器人運作的 Service</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#node-js-%E7%9A%84-hello-world"><span class="toc-text">node.js 的 Hello World!!</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A8%AD%E5%AE%9A%E5%9B%9E%E8%A6%86%E7%B5%A6-facebook%E7%9A%84%E8%A8%8A%E6%81%AF"><span class="toc-text">設定回覆給 facebook的訊息</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%8C%E6%88%90-webhook"><span class="toc-text">完成 webhook</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A8%AD%E5%AE%9A-messager"><span class="toc-text">設定 Messager</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A2%BA%E8%AA%8D%E4%BC%BA%E6%9C%8D%E5%99%A8%E6%9C%89%E6%94%B6%E5%88%B0%E8%A8%8A%E6%81%AF"><span class="toc-text">確認伺服器有收到訊息</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%AB%E7%A8%8B%E5%BC%8F-%E6%8A%93%E5%88%B0%E6%96%87%E5%AD%97%E8%A8%8A%E6%81%AF"><span class="toc-text">寫程式，抓到文字訊息!!</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9C%A8%E6%AD%A4%E5%85%88%E5%AE%89%E8%A3%9D"><span class="toc-text">在此先安裝</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%AB%E7%A8%8B%E5%BC%8F-%E5%9B%9E%E8%A6%86%E8%A8%8A%E6%81%AF"><span class="toc-text">寫程式，回覆訊息!!</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#json"><span class="toc-text">JSON</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%94%B9%E5%AF%AB-request"><span class="toc-text">改寫 request</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9C%80%E5%BE%8C%E7%9A%84%E6%9C%80%E5%BE%8C"><span class="toc-text">最後的最後</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%88%90"><span class="toc-text">完成</span></a></li></ol></li></ol>
   </div>
 
 
-    <h1 id="修改-hexo程式碼區段-後處理"><a class="header-anchor" href="#修改-hexo程式碼區段-後處理">¶</a>修改 Hexo程式碼區段 後處理</h1>
-<h2 id="問題描述"><a class="header-anchor" href="#問題描述">¶</a>問題描述</h2>
-<p>hexo在程式碼區段決定要不要「行號」是透過<code>_condifg.yml</code>設定決定。<br>
-但是，我自己愛用的hackmd卻是用<code>markdown</code>中，直接指定。</p>
-<p>可以在文章中，動態的決定這一段是不是要加行號，並且指定第一行的行號是幾號。</p>
-<h3 id="markdown"><a class="header-anchor" href="#markdown">¶</a>markdown</h3>
-<p>請無視下面的<code>&lt;code&gt;</code>標籤</p>
-<pre class="language-markdown" data-language="markdown"><code class="language-markdown">## Code
-
-Inline &#96;code&#96;
-
-Indented code
-
-  &#x2F;&#x2F; Some comments
-  line 1 of code
-  line 2 of code
-  line 3 of code
-
-Block code &quot;fences&quot;
-
-&lt;code&gt;&#96;&#96;&#96;&lt;&#x2F;code&gt;
-Sample text here...
-&lt;code&gt;&#96;&#96;&#96;&lt;&#x2F;code&gt;
-
-Syntax highlighting
-
-&lt;code&gt;&#96;&#96;&#96;js&lt;&#x2F;code&gt;
-var foo &#x3D; function (bar) &#123;
-  return bar++;
-&#125;;
-
-console.log(foo(5));
-&lt;code&gt;&#96;&#96;&#96;&lt;&#x2F;code&gt;</code></pre>
-<h3 id="hexo的結果是這樣"><a class="header-anchor" href="#hexo的結果是這樣">¶</a>HEXO的結果是這樣</h3>
-<p>用語法區隔出來的程式碼區塊，Hexo出現的結果會自動加上行號。html會用table呈現</p>
-<pre class="language-html" data-language="html"><code class="language-html">&lt;h2&gt;Code&lt;&#x2F;h2&gt;
-&lt;p&gt;Inline &lt;code&gt;code&lt;&#x2F;code&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;Indented code&lt;&#x2F;p&gt;
-&lt;pre&gt;&lt;code&gt;&#x2F;&#x2F; Some comments
-line 1 of code
-line 2 of code
-line 3 of code
-&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;Block code &quot;fences&quot;&lt;&#x2F;p&gt;
-&lt;p&gt;
-  &lt;figure class&#x3D;&quot;highlight plain&quot;&gt;
-    &lt;table&gt;
-      &lt;tr&gt;
-        &lt;td class&#x3D;&quot;gutter&quot;&gt;&lt;pre&gt;&lt;div class&#x3D;&quot;line&quot;&gt;1&lt;&#x2F;div&gt;&lt;&#x2F;pre&gt;&lt;&#x2F;td&gt;
-        &lt;td class&#x3D;&quot;code&quot;&gt;&lt;pre&gt;&lt;div class&#x3D;&quot;line&quot;&gt;Sample text here...&lt;&#x2F;div&gt;&lt;&#x2F;pre&gt;&lt;&#x2F;td&gt;
-      &lt;&#x2F;tr&gt;
-    &lt;&#x2F;table&gt;
-  &lt;&#x2F;figure&gt;
-&lt;&#x2F;p&gt;
-&lt;p&gt;Syntax highlighting&lt;&#x2F;p&gt;
-&lt;p&gt;
-  &lt;figure class&#x3D;&quot;highlight js&quot;&gt;
-    &lt;table&gt;
-      &lt;tr&gt;
-        &lt;td class&#x3D;&quot;gutter&quot;&gt;&lt;pre&gt;&lt;div class&#x3D;&quot;line&quot;&gt;1&lt;&#x2F;div&gt;&lt;div class&#x3D;&quot;line&quot;&gt;2&lt;&#x2F;div&gt;&lt;div class&#x3D;&quot;line&quot;&gt;3&lt;&#x2F;div&gt;&lt;div class&#x3D;&quot;line&quot;&gt;4&lt;&#x2F;div&gt;&lt;div class&#x3D;&quot;line&quot;&gt;5&lt;&#x2F;div&gt;&lt;&#x2F;pre&gt;&lt;&#x2F;td&gt;
-        &lt;td class&#x3D;&quot;code&quot;&gt;&lt;pre&gt;&lt;div class&#x3D;&quot;line&quot;&gt;&lt;span class&#x3D;&quot;keyword&quot;&gt;var&lt;&#x2F;span&gt; foo &#x3D; &lt;span class&#x3D;&quot;function&quot;&gt;&lt;span class&#x3D;&quot;keyword&quot;&gt;function&lt;&#x2F;span&gt; (&lt;span class&#x3D;&quot;params&quot;&gt;bar&lt;&#x2F;span&gt;) &lt;&#x2F;span&gt;&amp;#123;&lt;&#x2F;div&gt;&lt;div class&#x3D;&quot;line&quot;&gt;  &lt;span class&#x3D;&quot;keyword&quot;&gt;return&lt;&#x2F;span&gt; bar++;&lt;&#x2F;div&gt;&lt;div class&#x3D;&quot;line&quot;&gt;&amp;#125;;&lt;&#x2F;div&gt;&lt;div class&#x3D;&quot;line&quot;&gt;&lt;&#x2F;div&gt;&lt;div class&#x3D;&quot;line&quot;&gt;&lt;span class&#x3D;&quot;built_in&quot;&gt;console&lt;&#x2F;span&gt;.log(foo(&lt;span class&#x3D;&quot;number&quot;&gt;5&lt;&#x2F;span&gt;));&lt;&#x2F;div&gt;&lt;&#x2F;pre&gt;&lt;&#x2F;td&gt;
-      &lt;&#x2F;tr&gt;
-    &lt;&#x2F;table&gt;
-  &lt;&#x2F;figure&gt;
-&lt;&#x2F;p&gt;</code></pre>
-<h3 id="markdown-it-demo-web-結果如下"><a class="header-anchor" href="#markdown-it-demo-web-結果如下">¶</a><a target="_blank" rel="noopener" href="https://markdown-it.github.io/">markdown-it demo web</a> 結果如下</h3>
-<p>第二段和第三段程式碼沒有自動加上去的行號，自然也不會出現table的html</p>
-<pre class="language-html" data-language="html"><code class="language-html">&lt;h2&gt;Code&lt;&#x2F;h2&gt;
-&lt;p&gt;Inline &lt;code&gt;code&lt;&#x2F;code&gt;&lt;&#x2F;p&gt;
-&lt;p&gt;Indented code&lt;&#x2F;p&gt;
-&lt;pre&gt;&lt;code&gt;&#x2F;&#x2F; Some comments
-line 1 of code
-line 2 of code
-line 3 of code
-&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;Block code “fences”&lt;&#x2F;p&gt;
-&lt;pre class&#x3D;&quot;hljs&quot;&gt;&lt;code&gt;Sample text here...
-&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
-&lt;p&gt;Syntax highlighting&lt;&#x2F;p&gt;
-&lt;pre class&#x3D;&quot;hljs language-js&quot;&gt;&lt;code&gt;&lt;span class&#x3D;&quot;hljs-keyword&quot;&gt;var&lt;&#x2F;span&gt; foo &#x3D; &lt;span class&#x3D;&quot;hljs-function&quot;&gt;&lt;span class&#x3D;&quot;hljs-keyword&quot;&gt;function&lt;&#x2F;span&gt; (&lt;span class&#x3D;&quot;hljs-params&quot;&gt;bar&lt;&#x2F;span&gt;) &lt;&#x2F;span&gt;&#123;
-&lt;span class&#x3D;&quot;hljs-keyword&quot;&gt;return&lt;&#x2F;span&gt; bar++;
-&#125;;
-
-&lt;span class&#x3D;&quot;hljs-built_in&quot;&gt;console&lt;&#x2F;span&gt;.log(foo(&lt;span class&#x3D;&quot;hljs-number&quot;&gt;5&lt;&#x2F;span&gt;));
-&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;</code></pre>
-<h2 id="找程式碼"><a class="header-anchor" href="#找程式碼">¶</a>找程式碼</h2>
-<h3 id="hexo-util"><a class="header-anchor" href="#hexo-util">¶</a>hexo-util</h3>
-<p>經過一夜的找尋，原以為這是markdown渲染器造成的問題，結果不是，是hexo有自帶一個外掛程式叫<a target="_blank" rel="noopener" href="https://github.com/hexojs/hexo-util">hexo-util</a>主要是對文件內的特定區塊做「再處理」，比較偏向前端才能處理的情況</p>
-<p>在檔案<code>$hexo/node_modules/hexo-util/lib/highlight.js</code>中，找到<code>function highlightUtil()</code>裡面有針對程式碼區段的處理，可以看見它插入<code>&lt;table&gt;</code>的地方</p>
-<pre class="line-numbers language-javascript" data-language="javascript" data-start="1"><code class="language-javascript">function highlightUtil(str, options) &#123;
-  if (typeof str !&#x3D;&#x3D; &#39;string&#39;) throw new TypeError(&#39;str must be a string!&#39;);
-  options &#x3D; options || &#123;&#125;;
-
-  var gutter &#x3D; options.hasOwnProperty(&#39;gutter&#39;) ? options.gutter : true;
-  var wrap &#x3D; options.hasOwnProperty(&#39;wrap&#39;) ? options.wrap : true;
-  var firstLine &#x3D; options.hasOwnProperty(&#39;firstLine&#39;) ? +options.firstLine : 1;
-  var caption &#x3D; options.caption;
-  var mark &#x3D; options.hasOwnProperty(&#39;mark&#39;) ? options.mark : [];
-  var tab &#x3D; options.tab;
-  var data &#x3D; highlight(str, options);
-
-  if (!wrap) return data.value;
-
-  var lines &#x3D; data.value.split(&#39;\n&#39;);
-  var numbers &#x3D; &#39;&#39;;
-  var content &#x3D; &#39;&#39;;
-  var result &#x3D; &#39;&#39;;
-  var line;
-
-  for (var i &#x3D; 0, len &#x3D; lines.length; i &lt; len; i++) &#123;
-    line &#x3D; lines[i];
-    if (tab) line &#x3D; replaceTabs(line, tab);
-    numbers +&#x3D; &#39;&lt;div class&#x3D;&quot;line&quot;&gt;&#39; + (firstLine + i) + &#39;&lt;&#x2F;div&gt;&#39;;
-    content +&#x3D; &#39;&lt;div class&#x3D;&quot;line&#39;;
-    content +&#x3D; (mark.indexOf(firstLine + i) !&#x3D;&#x3D; -1) ? &#39; marked&#39; : &#39;&#39;;
-    content +&#x3D; &#39;&quot;&gt;&#39; + line + &#39;&lt;&#x2F;div&gt;&#39;;
-  &#125;
-
-  result +&#x3D; &#39;&lt;figure class&#x3D;&quot;highlight&#39; + (data.language ? &#39; &#39; + data.language : &#39;&#39;) + &#39;&quot;&gt;&#39;;
-
-  if (caption) &#123;
-    result +&#x3D; &#39;&lt;figcaption&gt;&#39; + caption + &#39;&lt;&#x2F;figcaption&gt;&#39;;
-  &#125;
-
-  result +&#x3D; &#39;&lt;table&gt;&lt;tr&gt;&#39;;
-
-  if (gutter) &#123;
-    result +&#x3D; &#39;&lt;td class&#x3D;&quot;gutter&quot;&gt;&lt;pre&gt;&#39; + numbers + &#39;&lt;&#x2F;pre&gt;&lt;&#x2F;td&gt;&#39;;
-  &#125;
-
-  result +&#x3D; &#39;&lt;td class&#x3D;&quot;code&quot;&gt;&lt;pre&gt;&#39; + content + &#39;&lt;&#x2F;pre&gt;&lt;&#x2F;td&gt;&#39;;
-  result +&#x3D; &#39;&lt;&#x2F;tr&gt;&lt;&#x2F;table&gt;&lt;&#x2F;figure&gt;&#39;;
-
-  return result;
-&#125;</code></pre>
-<p>在此希望呼叫此段程式碼時，丟進來的參數<code>options</code>的<code>firstLine</code>和<code>gutter</code>可以依markdown的code進行改變。</p>
-<h3 id="hexo"><a class="header-anchor" href="#hexo">¶</a>hexo</h3>
-<p>在<a target="_blank" rel="noopener" href="https://github.com/dwatow/hexo/blob/master/lib/plugins/filter/before_post_render/backtick_code_block.js"><code>$hexo/node_modules/hexo/lib/plugins/filter/before_post_render/backtick_code_block.js</code></a>中</p>
-<pre class="line-numbers language-javascript" data-language="javascript" data-start="11"><code class="language-javascript">function backtickCodeBlock(data) &#123;
-  var config &#x3D; this.config.highlight || &#123;&#125;;
-  if (!config.enable) return;
-
-  data.content &#x3D; data.content.replace(rBacktick, function() &#123;
-    var start &#x3D; arguments[1];
-    var end &#x3D; arguments[5];
-    var args &#x3D; arguments[3];
-    var content &#x3D; arguments[4];
-
-    var options &#x3D; &#123;
-      autoDetect: config.auto_detect,
-      gutter: config.line_number,
-      tab: config.tab_replace
-    &#125;;</code></pre>
-<h2 id="修改程式"><a class="header-anchor" href="#修改程式">¶</a>修改程式</h2>
-<p>直接看<a target="_blank" rel="noopener" href="https://github.com/hexojs/hexo/pull/2612/files?diff=split">github的pull request</a><br>
-修改時，請注意，若留下註解行，就會改變行號唷!!</p>
-<h3 id="保持程式碼指定參數"><a class="header-anchor" href="#保持程式碼指定參數">¶</a>保持程式碼指定參數</h3>
-<p>將<code>=</code>左邊的部份取出來，就是原本指定程式語言的參數了</p>
-<p>將第18行改成這樣</p>
-<pre class="line-numbers language-javascript" data-language="javascript" data-start="18"><code class="language-javascript">&#x2F;&#x2F; var args &#x3D; arguments[3];
-var args &#x3D; arguments[3].split(&#39;&#x3D;&#39;).shift();</code></pre>
-<h3 id="markdown動態指定行號使用的情況"><a class="header-anchor" href="#markdown動態指定行號使用的情況">¶</a>markdown動態指定行號使用的情況</h3>
-<p>先判斷是否要使用行號，判斷是否有給<code>=</code><br>
-若有要用行號，則取<code>=</code>右邊是否有數字，若無給預設值<code>1</code><br>
-若沒有要使用行號就給<code>0</code>(原程式給<code>undefine</code>)</p>
-<p>將上面21~25行改成這樣</p>
-<pre class="line-numbers language-javascript" data-language="javascript" data-start="21"><code class="language-javascript">var gutterIndex &#x3D; arguments[3].indexOf(&#39;&#x3D;&#39;);
-var isGutter &#x3D; (gutterIndex !&#x3D;&#x3D; -1) ? true : false;
-var options &#x3D; &#123;
-  autoDetect: config.auto_detect,
-  gutter: isGutter,
-  firstLine: isGutter ? arguments[3].split(&#39;&#x3D;&#39;)[1] || 1 : 0,
-  tab: config.tab_replace
-&#125;;</code></pre>
-<p>就可以像hackmd的程式碼區段的用法</p>
+    <h1 id="初探facebook-messager-聊天機器人"><a class="header-anchor" href="#初探facebook-messager-聊天機器人">¶</a>初探Facebook Messager 聊天機器人</h1>
+<p>基本架構圖<br>
+<img src="/images/d5bacf2b-g20l9NE.jpg" alt=""></p>
+<p>client -&gt; FB server<br>
+FB server hook -&gt; bot<br>
+bot -&gt; FB server</p>
+<hr>
+<h2 id="事前準備"><a class="header-anchor" href="#事前準備">¶</a>事前準備</h2>
 <ul>
-<li><code>```javascript</code> 不加行號</li>
-<li><code>```javascript=</code> 加行號，第1起始(預設)</li>
-<li><code> ```javascript=21</code> 加行號，第21起始</li>
+<li><a target="_blank" rel="noopener" href="https://hackmd.io/EwM2DYA4BMEMEYC0BOcwAMiAsWDMwV8BWRAY13CICM4Jpkqg">安裝 <strong>ngrok</strong></a></li>
+<li>建立facebook粉絲頁</li>
+<li>建立<a target="_blank" rel="noopener" href="https://developers.facebook.com/?locale=zh_TW">facebook開發者帳號</a></li>
+<li>安裝 <strong>node.js</strong> <strong>+</strong> <a target="_blank" rel="noopener" href="https://expressjs.com/zh-tw/starter/installing.html">安裝Express</a></li>
 </ul>
+<hr>
+<h2 id="執行ngrok"><a class="header-anchor" href="#執行ngrok">¶</a>執行ngrok</h2>
+<p>在任意的位置執行</p>
+<pre class="language-shell" data-language="shell"><code class="language-shell">$ ngrok http 3000</code></pre>
+<p>就好了!!</p>
+<pre class="language-none"><code class="language-none">ngrok by @inconshreveable                                 (Ctrl+C to quit)
+
+Session Status                online
+Version                       2.2.4               
+Region                        United States (us)
+Web Interface                 http:&#x2F;&#x2F;127.0.0.1:4040
+Forwarding                    http:&#x2F;&#x2F;db9ba35e.ngrok.io -&gt; localhost:3000        
+Forwarding                    https:&#x2F;&#x2F;db9ba35e.ngrok.io -&gt; localhost:3000       
+
+Connections                   ttl     opn     rt1     rt5     p50     p90
+                              0       0       0.00    0.00    0.00    0.00</code></pre>
+<blockquote>
+<p>Web Interface[color=blue]                 <a target="_blank" rel="noopener" href="http://127.0.0.1:4040">http://127.0.0.1:4040</a></p>
+</blockquote>
+<p>可以看見<code>request</code>的明細。等一下可以用它看粉絲團小編是不是有收到訊息。</p>
+<blockquote>
+<p>Forwarding                    <a target="_blank" rel="noopener" href="http://db9ba35e.ngrok.io">http://db9ba35e.ngrok.io</a> -&gt; localhost:3000<br>
+Forwarding[color=red]                    <a target="_blank" rel="noopener" href="https://db9ba35e.ngrok.io">https://db9ba35e.ngrok.io</a> -&gt; localhost:3000</p>
+</blockquote>
+<p>這兩個就是可以連線的對外網址，等一下要用它。</p>
+<div class="danger">
+<p>這個東西，從頭到尾都不能關掉。<br>
+因為一旦重開對外的網址就改變！！<br>
+相關的設定都會改變唷。</p>
+</div>
+<hr>
+<h2 id="建立-webhook"><a class="header-anchor" href="#建立-webhook">¶</a>建立 webhook</h2>
+<p><a target="_blank" rel="noopener" href="https://developers.facebook.com/docs/messenger-platform/getting-started/webhook-setup">官網文件</a>寫得相當得好。很推薦看一下</p>
+<ol>
+<li>
+<p>進入<a target="_blank" rel="noopener" href="https://developers.facebook.com/?locale=zh_TW">開發者帳號</a>之後，按右上角的「新增應用程式」<br>
+<img src="/images/d5bacf2b-ip2RRfK.png" alt=""></p>
+</li>
+<li>
+<p>選 webhooks<br>
+<img src="/images/d5bacf2b-w5XOZmC.png" alt=""><br>
+點擊開始使用</p>
+</li>
+<li>
+<p>進入畫面之後，找到 Edit Subscription<br>
+<img src="/images/d5bacf2b-7nTNfQl.png" alt=""><br>
+下面的就勾<code>messages</code>就好，其它隨你</p>
+</li>
+<li>
+<p>在此要填入兩個東西<br>
+<img src="/images/d5bacf2b-r4lIszF.png" alt=""></p>
+</li>
+</ol>
+<ul>
+<li>回呼網址: bot 的 api 網址 (在此篇文章<code>http://db9ba35e.ngrok.io</code>)<br>
+為了讓facebook伺服器知道要把收到的訊息，丟到哪給機器人。</li>
+<li>驗證權杖: 一個自訂的字串 (亂打就好…真的!!!)</li>
+</ul>
+<blockquote>
+<p>在此，一定會出現下面的錯誤訊息<br>
+<img src="/images/d5bacf2b-xkKAlYf.png" alt=""></p>
+</blockquote>
+<p>原因在於，facebook 伺服器傳過來一個 <code>GET</code> 的 request，要求回覆一個 echo 值(在此要回<code>1770261222</code>)給他，不然就報錯。</p>
+<h3 id="看看facebook傳什麼過來"><a class="header-anchor" href="#看看facebook傳什麼過來">¶</a>看看facebook傳什麼過來</h3>
+<p>從<a target="_blank" rel="noopener" href="http://127.0.0.1:4040">Web Interface</a>可以看到</p>
+<p><img src="/images/d5bacf2b-ZZFJwRM.png" alt=""></p>
+<p>其中 <code>1770261222</code>值藏在<code>hub.challenge</code>裡面。</p>
+<p>所以，接下來要寫程式，處理 <code>GET</code> 請求，並回傳正確的訊息給 facebook 伺服器。</p>
+<hr>
+<h2 id="建立機器人運作的-service"><a class="header-anchor" href="#建立機器人運作的-service">¶</a>建立機器人運作的 Service</h2>
+<h3 id="node-js-的-hello-world"><a class="header-anchor" href="#node-js-的-hello-world">¶</a><code>node.js</code> 的 Hello World!!</h3>
+<p>在此使用<code>node.js</code>。</p>
+<ol>
+<li>建立一個資料夾</li>
+<li>進入資料夾</li>
+<li>新增一個 <mark>***.js</mark> 檔案(在此使用 <mark>app.js</mark>的檔名)</li>
+</ol>
+<p>找<a target="_blank" rel="noopener" href="http://expressjs.com/zh-tw/starter/hello-world.html">nodejs hello world</a> 從這裡面貼上接下來要使用的程式碼</p>
+<pre class="line-numbers language-javascript" data-language="javascript" data-start="1"><code class="language-javascript">var express &#x3D; require(&#39;express&#39;);
+var app &#x3D; express();
+
+app.get(&#39;&#x2F;&#39;, function (req, res) &#123;
+  res.send(&#39;Hello World!&#39;);
+&#125;);
+
+app.listen(3000, function () &#123;
+  console.log(&#39;Example app listening on port 3000!&#39;);
+&#125;);</code></pre>
+<ol start="4">
+<li>執行伺服器</li>
+</ol>
+<pre class="language-shell" data-language="shell"><code class="language-shell">$ node app.js</code></pre>
+<p>接下來<a target="_blank" rel="noopener" href="http://localhost:3000">開瀏覽器</a>，看見 <ins>hello world</ins>，就算成功讓伺服器運作起來。</p>
+<h3 id="設定回覆給-facebook的訊息"><a class="header-anchor" href="#設定回覆給-facebook的訊息">¶</a>設定回覆給 facebook的訊息</h3>
+<p>回到<code>app.js</code>改寫<code>get</code>的<code>request</code>的處理函數，改掉原本的 “<ins>Hello World!</ins>”</p>
+<pre class="line-numbers language-javascript" data-language="javascript" data-start="4"><code class="language-javascript">app.get(&#39;&#x2F;&#39;, function (req, res) &#123;
+  res.send(&#39;Hello World!&#39;);
+&#125;);</code></pre>
+<p>改寫成下面這樣，就可以回覆facebook要的訊息囉</p>
+<pre class="line-numbers language-javascript" data-language="javascript" data-start="4"><code class="language-javascript">app.get(&#39;&#x2F;&#39;, function (req, res) &#123;
+  res.send(req.query[&#39;hub.challenge&#39;]);
+&#125;);</code></pre>
+<p>再回到 facebook的開發者頁面</p>
+<hr>
+<h3 id="完成-webhook"><a class="header-anchor" href="#完成-webhook">¶</a>完成 webhook</h3>
+<p>按下驗證之前，要先把伺服器跑起來!!!</p>
+<pre class="language-shell" data-language="shell"><code class="language-shell">$ node app.js</code></pre>
+<p>這樣就可以按下「驗證並儲存」，即可完成 webhook 的設定<br>
+<img src="/images/d5bacf2b-r4lIszF.png" alt=""></p>
+<p>檢查一下是否有訂閱 <code>messages</code> 的 webhook。<br>
+<img src="/images/d5bacf2b-fRDqAnu.png" alt=""></p>
+<h2 id="設定-messager"><a class="header-anchor" href="#設定-messager">¶</a>設定 Messager</h2>
+<p>新增 <code>Messager</code><br>
+<img src="/images/d5bacf2b-cKAg7dD.png" alt=""></p>
+<p>先取得權杖 <ins>(真是中二的翻譯)</ins>，它指的就是<mark>token</mark><br>
+<img src="/images/d5bacf2b-CZ9DRL0.png" alt=""></p>
+<p>在同頁面滑下來一點。<br>
+<img src="/images/d5bacf2b-b7hFrNK.png" alt=""></p>
+<p>按下「選擇粉絲專頁」&gt;「訂閱」</p>
+<h3 id="確認伺服器有收到訊息"><a class="header-anchor" href="#確認伺服器有收到訊息">¶</a>確認伺服器有收到訊息</h3>
+<p>打開<a target="_blank" rel="noopener" href="http://127.0.0.1:4040/">Web Interface</a>可以看見目前收到的 <strong>request</strong> 明細。</p>
+<p>用 facebook 帳號跟你申請的粉絲頁傳訊息(對話)，<br>
+送出訊息後，看看是不是可以在 Web Interface 看見你送出的訊息？</p>
+<blockquote>
+<p><em>例圖 ↓</em><br>
+<img src="/images/d5bacf2b-31WMgqv.png" alt=""></p>
+</blockquote>
+<p>想要看得懂這個結構，可以參考<a target="_blank" rel="noopener" href="https://developers.facebook.com/docs/messenger-platform/webhook-reference/message">官方網站的文件</a></p>
+<p>可以看見送出的「測試訊息」 <code>!!!</code> 放在資料結構的哪個位置。</p>
+<blockquote>
+<p>在此要注意: <code>sender.id</code> 等一下會用上</p>
+</blockquote>
+<hr>
+<h2 id="寫程式-抓到文字訊息"><a class="header-anchor" href="#寫程式-抓到文字訊息">¶</a>寫程式，抓到文字訊息!!</h2>
+<h3 id="在此先安裝"><a class="header-anchor" href="#在此先安裝">¶</a>在此先安裝</h3>
+<p>在此，需要讓 node.js 收到 <code>POST</code> 的 JSON。並且從 <code>request.body</code> 找得到，並且可以處理，必須安裝一個套件 <code>body-parser</code> 。</p>
+<pre class="line-numbers language-shell" data-language="shell" data-start="1"><code class="language-shell">$ npm install body-parser --save</code></pre>
+<pre class="line-numbers language-javascript" data-language="javascript" data-start="1"><code class="language-javascript">app.post(&#39;&#x2F;&#39;, (req, res) &#x3D;&gt; &#123;
+    let body &#x3D; req.body;
+    &#x2F;&#x2F;body[&quot;object&quot;] is &quot;page&quot;
+    &#x2F;&#x2F;...
+&#125;);</code></pre>
+<p>這樣就可以處理收到的 <code>POST</code> 的 JSON 囉。</p>
+<h2 id="寫程式-回覆訊息"><a class="header-anchor" href="#寫程式-回覆訊息">¶</a>寫程式，回覆訊息!!</h2>
+<p>可參考<a target="_blank" rel="noopener" href="https://developers.facebook.com/docs/messenger-platform/getting-started/quick-start">官網教學</a></p>
+<p>在此，需要讓 <strong>web service</strong> 發送 <strong>request</strong>，必須安裝一個外掛<a target="_blank" rel="noopener" href="https://github.com/request/request">request</a>(在你的專案資料夾)，<br>
+讓你的<code>node.js</code>可以送request。</p>
+<pre class="language-shell" data-language="shell"><code class="language-shell">$ npm install request --save</code></pre>
+<blockquote>
+<p>「發送request」這件事一般來說都是瀏覽器在做的，伺服器是負責接收的，<br>
+若伺服器要和伺服器溝通，就要讓伺服器「發送request」。</p>
+</blockquote>
+<p>讓<code>node.js</code>可以送出POST的request。</p>
+<p><a target="_blank" rel="noopener" href="https://stackoverflow.com/questions/27190447/pass-json-to-http-post-request">上網找一下怎麼送出POST的request的寫法</a>，找到一個簡單的寫</p>
+<p>回到<code>app.js</code>，上面加上 <ins><sub>(不改寫既有的程式碼)</sub></ins></p>
+<pre class="line-numbers language-javascript" data-language="javascript" data-start="1"><code class="language-javascript">var request &#x3D; require(&#39;request&#39;);</code></pre>
+<p>下面加上接收post的函數 <ins><sub>(不改寫既有的程式碼)</sub></ins></p>
+<pre class="line-numbers language-javascript" data-language="javascript" data-start="1"><code class="language-javascript">app.post(&#39;&#x2F;&#39;, function (req, res) &#123;
+  &#x2F;&#x2F;...
+&#125;</code></pre>
+<p>在函數裡面加上「發送request」的功能</p>
+<pre class="line-numbers language-javascript" data-language="javascript" data-start="2"><code class="language-javascript">request(&#123;
+    &quot;uri&quot;: url,
+    &quot;qs&quot;: &#123;
+        &quot;access_token&quot;: token
+    &#125;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;json&quot;: requestData
+&#125;, ...</code></pre>
+<p>讓機器人收到 facebook傳過來的訊息之後，再發送訊息回去給 facebook伺服器</p>
+<p>其中有兩個資料要填入：</p>
+<ul>
+<li>url<br>
+這個網址就是 facebook messager 伺服器的位址<br>
+是固定的 <code>https://graph.facebook.com/v2.6/me/messages</code></li>
+<li>token 在下圖的位置取得<br>
+<img src="/images/d5bacf2b-JJPRQDb.png" alt=""></li>
+<li>json</li>
+</ul>
+<h4 id="json"><a class="header-anchor" href="#json">¶</a><strong>JSON</strong></h4>
+<p>找到要回覆的格式…的 JSON<br>
+到<a target="_blank" rel="noopener" href="https://developers.facebook.com/docs/messenger-platform/send-api-reference">Messager的開發文件&gt;傳送 API 參考資料&gt;要求</a><br>
+(和剛剛同一份文件的同一段中的範例…)</p>
+<blockquote>
+<p><img src="/images/d5bacf2b-g15sRhp.png" alt=""><br>
+(facebook提供的範例是使用<code>curl</code>這隻程式來送出請求，可以把curl想成postman的指令版)</p>
+</blockquote>
+<p>取出來之後</p>
+<pre class="line-numbers language-javascript" data-language="javascript" data-start="1"><code class="language-javascript">&#123;
+  &quot;recipient&quot;: &#123;
+    &quot;id&quot;: &lt;傳給誰&gt;
+  &#125;,
+  &quot;message&quot;: &#123;
+    &quot;text&quot;: &lt;傳什麼文字&gt;
+&#125;</code></pre>
+<p>填入回覆者的 id 和要給他的訊息就可以囉~<br>
+到<a href="#%E7%A2%BA%E8%AA%8D%E4%BC%BA%E6%9C%8D%E5%99%A8%E6%9C%89%E6%94%B6%E5%88%B0%E8%A8%8A%E6%81%AF">這裡</a>找 <code>sender.id</code></p>
+<h3 id="改寫-request"><a class="header-anchor" href="#改寫-request">¶</a>改寫 request</h3>
+<p>剩下在<code>text</code>寫上你要回傳的訊息。</p>
+<pre class="line-numbers language-javascript" data-language="javascript" data-start="2"><code class="language-javascript">request(&#123;
+    &quot;uri&quot;: &quot;https:&#x2F;&#x2F;graph.facebook.com&#x2F;v2.6&#x2F;me&#x2F;messages&quot;,
+    &quot;qs&quot;: &#123;
+        &quot;access_token&quot;: &quot;EEAbyth...****&quot;
+    &#125;,
+    &quot;method&quot;: &quot;POST&quot;,
+    &quot;json&quot;: &#123;
+      &quot;recipient&quot;: &#123;
+        &quot;id&quot;: &quot;1555445211145246&quot;
+      &#125;,
+      &quot;message&quot;: &#123;
+        &quot;text&quot;: &quot;!!!&quot;
+    &#125;
+&#125;);</code></pre>
+<h3 id="最後的最後"><a class="header-anchor" href="#最後的最後">¶</a>最後的最後</h3>
+<p>為了防止鬼擋牆，查了一下<a target="_blank" rel="noopener" href="https://developers.facebook.com/docs/messenger-platform/faq#faq_144542125979728">官方文件</a></p>
+<blockquote>
+<p>為什麼我持續收到 Webhook 一直未接受更新的開發人員重要通知，或持續不斷收到相同的 Webhook 呼叫？[color=red]</p>
+<blockquote>
+<p>請確定 Webhook 以狀態代碼 200 回應。這樣會告知我們已成功收到 Webhook。如果您未傳回狀態代碼 200，我們會重新嘗試呼叫，直到成功完成為止。此外，如果 Webhook 很長一段時間都未傳回狀態代碼 200，我們就會傳送開發人員重要通知。[color=lightblue]<br>
+另請注意，成功狀態代碼必須即時傳回。Webhook 呼叫會在 20 秒後逾時。請務必在設計程式碼架構時，以非同步的方式處理 Webhook，以便可立即傳回成功狀態代碼，然後分別處理 Wehbook。</p>
+</blockquote>
+</blockquote>
+<p>在你的post函數最後，加入下面程式碼的第3行。</p>
+<pre class="line-numbers language-javascript" data-language="javascript" data-start="1"><code class="language-javascript">app.post(&#39;&#x2F;&#39;, function (req, res) &#123;
+    &#x2F;&#x2F;...
+    res.status(200);
+    &#x2F;&#x2F;後面不要放程式
+&#125;);</code></pre>
+<hr>
+<h2 id="完成"><a class="header-anchor" href="#完成">¶</a>完成</h2>
+<p><em>改好之後，重開伺服器，再發訊息給小編就可以囉!!!</em></p>
 
     
     </section>
@@ -347,7 +412,15 @@ var options &#x3D; &#123;
                         tags:
                         
   <li class="meta-text">
-  { <a href="/tags/hexo/">hexo</a> }
+  { <a href="/tags/api/">api</a> }
+  </li>
+
+  <li class="meta-text">
+  { <a href="/tags/chatbot/">chatbot</a> }
+  </li>
+
+  <li class="meta-text">
+  { <a href="/tags/facebook/">facebook</a> }
   </li>
 
 
@@ -377,7 +450,7 @@ var options &#x3D; &#123;
 
 
     <h2>標籤雲</h2>
-    <a href="/tags/new-framework/" style="font-size: 17.29px;">.new framework</a> <a href="/tags/12th%E9%90%B5%E4%BA%BA%E8%B3%BD/" style="font-size: 40.32px;">12th鐵人賽</a> <a href="/tags/13th%E9%90%B5%E4%BA%BA%E8%B3%BD/" style="font-size: 40.32px;">13th鐵人賽</a> <a href="/tags/1597463007/" style="font-size: 14px;">1597463007</a> <a href="/tags/2018%E9%90%B5%E4%BA%BA%E8%B3%BD/" style="font-size: 42.52px;">2018鐵人賽</a> <a href="/tags/2019%E9%90%B5%E4%BA%BA%E8%B3%BD/" style="font-size: 40.32px;">2019鐵人賽</a> <a href="/tags/API-Doc/" style="font-size: 14px;">API Doc</a> <a href="/tags/Aglio/" style="font-size: 14px;">Aglio</a> <a href="/tags/Arduino/" style="font-size: 14px;">Arduino</a> <a href="/tags/Atom/" style="font-size: 16.19px;">Atom</a> <a href="/tags/Block/" style="font-size: 14px;">Block</a> <a href="/tags/Boost/" style="font-size: 16.19px;">Boost</a> <a href="/tags/Box-Model/" style="font-size: 14px;">Box Model</a> <a href="/tags/C-sharp/" style="font-size: 16.19px;">C sharp</a> <a href="/tags/CRUD/" style="font-size: 15.1px;">CRUD</a> <a href="/tags/CSS/" style="font-size: 37.03px;">CSS</a> <a href="/tags/CSS-Unit/" style="font-size: 14px;">CSS Unit</a> <a href="/tags/CSS3/" style="font-size: 14px;">CSS3</a> <a href="/tags/C-and-Cpp/" style="font-size: 48px;">C_and_Cpp</a> <a href="/tags/Code-Complete-2/" style="font-size: 26.06px;">Code Complete 2</a> <a href="/tags/Cpp%E6%B2%89%E6%80%9D%E9%8C%84/" style="font-size: 14px;">Cpp沉思錄</a> <a href="/tags/Design-Pattern/" style="font-size: 15.1px;">Design Pattern</a> <a href="/tags/Django/" style="font-size: 19.48px;">Django</a> <a href="/tags/ECMA-262/" style="font-size: 14px;">ECMA-262</a> <a href="/tags/ECMAScript/" style="font-size: 14px;">ECMAScript</a> <a href="/tags/Flex/" style="font-size: 16.19px;">Flex</a> <a href="/tags/Git/" style="font-size: 34.84px;">Git</a> <a href="/tags/HPX/" style="font-size: 14px;">HPX</a> <a href="/tags/HTML/" style="font-size: 17.29px;">HTML</a> <a href="/tags/Inline/" style="font-size: 16.19px;">Inline</a> <a href="/tags/JavaScript/" style="font-size: 31.55px;">JavaScript</a> <a href="/tags/Jenkins/" style="font-size: 19.48px;">Jenkins</a> <a href="/tags/KnR2/" style="font-size: 20.58px;">KnR2</a> <a href="/tags/LIFF/" style="font-size: 14px;">LIFF</a> <a href="/tags/LINE/" style="font-size: 14px;">LINE</a> <a href="/tags/MFC-controls/" style="font-size: 15.1px;">MFC controls</a> <a href="/tags/MOPCON/" style="font-size: 14px;">MOPCON</a> <a href="/tags/Media-Query/" style="font-size: 14px;">Media Query</a> <a href="/tags/OAuth/" style="font-size: 14px;">OAuth</a> <a href="/tags/Position/" style="font-size: 14px;">Position</a> <a href="/tags/Pseudo-elements/" style="font-size: 14px;">Pseudo-elements</a> <a href="/tags/RWD/" style="font-size: 16.19px;">RWD</a> <a href="/tags/Raspberry-Pi-4/" style="font-size: 17.29px;">Raspberry Pi 4</a> <a href="/tags/Render-tree/" style="font-size: 15.1px;">Render tree</a> <a href="/tags/Rulest-Order/" style="font-size: 14px;">Rulest Order</a> <a href="/tags/SVN/" style="font-size: 14px;">SVN</a> <a href="/tags/Selector/" style="font-size: 18.39px;">Selector</a> <a href="/tags/Sliverlight/" style="font-size: 16.19px;">Sliverlight</a> <a href="/tags/Specificity/" style="font-size: 14px;">Specificity</a> <a href="/tags/TC39/" style="font-size: 14px;">TC39</a> <a href="/tags/TDD/" style="font-size: 28.26px;">TDD</a> <a href="/tags/TED/" style="font-size: 15.1px;">TED</a> <a href="/tags/TED%E7%89%B9%E5%8D%80/" style="font-size: 35.94px;">TED特區</a> <a href="/tags/Transition/" style="font-size: 15.1px;">Transition</a> <a href="/tags/Ubuntu/" style="font-size: 22.77px;">Ubuntu</a> <a href="/tags/Vendor-Prefix/" style="font-size: 14px;">Vendor Prefix</a> <a href="/tags/WIN32-API-MFC/" style="font-size: 41.42px;">WIN32 API/MFC</a> <a href="/tags/XML/" style="font-size: 14px;">XML</a> <a href="/tags/XPath/" style="font-size: 14px;">XPath</a> <a href="/tags/XSLT/" style="font-size: 14px;">XSLT</a> <a href="/tags/Xilinx/" style="font-size: 18.39px;">Xilinx</a> <a href="/tags/amos/" style="font-size: 14px;">amos</a> <a href="/tags/angular1/" style="font-size: 14px;">angular1</a> <a href="/tags/angularjs/" style="font-size: 22.77px;">angularjs</a> <a href="/tags/animation/" style="font-size: 16.19px;">animation</a> <a href="/tags/api/" style="font-size: 15.1px;">api</a> <a href="/tags/array-methods/" style="font-size: 14px;">array methods</a> <a href="/tags/assertion/" style="font-size: 14px;">assertion</a> <a href="/tags/async/" style="font-size: 15.1px;">async</a> <a href="/tags/awk/" style="font-size: 14px;">awk</a> <a href="/tags/axios/" style="font-size: 15.1px;">axios</a> <a href="/tags/babel/" style="font-size: 14px;">babel</a> <a href="/tags/background/" style="font-size: 14px;">background</a> <a href="/tags/bash/" style="font-size: 14px;">bash</a> <a href="/tags/bem/" style="font-size: 14px;">bem</a> <a href="/tags/blogger/" style="font-size: 14px;">blogger</a> <a href="/tags/body/" style="font-size: 14px;">body</a> <a href="/tags/bootstrap/" style="font-size: 14px;">bootstrap</a> <a href="/tags/bootstrapvue/" style="font-size: 14px;">bootstrapvue</a> <a href="/tags/border/" style="font-size: 14px;">border</a> <a href="/tags/botton-up/" style="font-size: 14px;">botton up</a> <a href="/tags/bugTracker/" style="font-size: 14px;">bugTracker</a> <a href="/tags/callback/" style="font-size: 15.1px;">callback</a> <a href="/tags/canvas/" style="font-size: 14px;">canvas</a> <a href="/tags/chatbot/" style="font-size: 17.29px;">chatbot</a> <a href="/tags/cloud-fonts/" style="font-size: 14px;">cloud fonts</a> <a href="/tags/code-complete/" style="font-size: 14px;">code complete</a> <a href="/tags/code-golf/" style="font-size: 14px;">code golf</a> <a href="/tags/component/" style="font-size: 17.29px;">component</a> <a href="/tags/controller/" style="font-size: 14px;">controller</a> <a href="/tags/cpp/" style="font-size: 14px;">cpp</a> <a href="/tags/css/" style="font-size: 16.19px;">css</a> <a href="/tags/css-loader/" style="font-size: 14px;">css-loader</a> <a href="/tags/database/" style="font-size: 17.29px;">database</a> <a href="/tags/design-pattern/" style="font-size: 14px;">design pattern</a> <a href="/tags/developer-experience/" style="font-size: 14px;">developer experience</a> <a href="/tags/display/" style="font-size: 15.1px;">display</a> <a href="/tags/docker/" style="font-size: 16.19px;">docker</a> <a href="/tags/docsify/" style="font-size: 14px;">docsify</a> <a href="/tags/e2e/" style="font-size: 14px;">e2e</a> <a href="/tags/env/" style="font-size: 14px;">env</a> <a href="/tags/eslint/" style="font-size: 14px;">eslint</a> <a href="/tags/excel-class/" style="font-size: 14px;">excel class</a> <a href="/tags/exception/" style="font-size: 14px;">exception</a> <a href="/tags/exporess/" style="font-size: 14px;">exporess</a> <a href="/tags/express/" style="font-size: 15.1px;">express</a> <a href="/tags/facebook/" style="font-size: 17.29px;">facebook</a> <a href="/tags/file-api/" style="font-size: 15.1px;">file api</a> <a href="/tags/file-loader/" style="font-size: 14px;">file-loader</a> <a href="/tags/filter/" style="font-size: 14px;">filter</a> <a href="/tags/flex-grow/" style="font-size: 14px;">flex-grow</a> <a href="/tags/flex-shrink/" style="font-size: 14px;">flex-shrink</a> <a href="/tags/float/" style="font-size: 14px;">float</a> <a href="/tags/fontawesome/" style="font-size: 14px;">fontawesome</a> <a href="/tags/for-loop/" style="font-size: 14px;">for-loop</a> <a href="/tags/foreign-key/" style="font-size: 16.19px;">foreign key</a> <a href="/tags/function/" style="font-size: 16.19px;">function</a> <a href="/tags/git/" style="font-size: 18.39px;">git</a> <a href="/tags/git-log/" style="font-size: 14px;">git log</a> <a href="/tags/git-reset/" style="font-size: 14px;">git reset</a> <a href="/tags/git-ftp/" style="font-size: 14px;">git-ftp</a> <a href="/tags/gitalk/" style="font-size: 14px;">gitalk</a> <a href="/tags/god-object/" style="font-size: 14px;">god object</a> <a href="/tags/google/" style="font-size: 15.1px;">google</a> <a href="/tags/gulp/" style="font-size: 14px;">gulp</a> <a href="/tags/hackmd/" style="font-size: 15.1px;">hackmd</a> <a href="/tags/hash/" style="font-size: 14px;">hash</a> <a href="/tags/heroku/" style="font-size: 14px;">heroku</a> <a href="/tags/hexo/" style="font-size: 30.45px;">hexo</a> <a href="/tags/hpx-%E5%8F%B0%E5%8D%97%E8%AE%80%E6%9B%B8%E6%9C%83/" style="font-size: 14px;">hpx 台南讀書會</a> <a href="/tags/http/" style="font-size: 14px;">http</a> <a href="/tags/https/" style="font-size: 15.1px;">https</a> <a href="/tags/husky/" style="font-size: 14px;">husky</a> <a href="/tags/ieee754/" style="font-size: 14px;">ieee754</a> <a href="/tags/if/" style="font-size: 15.1px;">if</a> <a href="/tags/if-else/" style="font-size: 14px;">if-else</a> <a href="/tags/if-else-if/" style="font-size: 14px;">if-else-if</a> <a href="/tags/import/" style="font-size: 14px;">import</a> <a href="/tags/iview/" style="font-size: 14px;">iview</a> <a href="/tags/ivuew/" style="font-size: 14px;">ivuew</a> <a href="/tags/javascript/" style="font-size: 45.81px;">javascript</a> <a href="/tags/jest/" style="font-size: 24.97px;">jest</a> <a href="/tags/jquery/" style="font-size: 14px;">jquery</a> <a href="/tags/json/" style="font-size: 14px;">json</a> <a href="/tags/kata/" style="font-size: 14px;">kata</a> <a href="/tags/keyframes/" style="font-size: 15.1px;">keyframes</a> <a href="/tags/linux/" style="font-size: 14px;">linux</a> <a href="/tags/login/" style="font-size: 14px;">login</a> <a href="/tags/magic-number/" style="font-size: 14px;">magic number</a> <a href="/tags/mariadb/" style="font-size: 18.39px;">mariadb</a> <a href="/tags/markdown/" style="font-size: 18.39px;">markdown</a> <a href="/tags/mentor/" style="font-size: 15.1px;">mentor</a> <a href="/tags/migration/" style="font-size: 16.19px;">migration</a> <a href="/tags/mixin/" style="font-size: 14px;">mixin</a> <a href="/tags/mock/" style="font-size: 14px;">mock</a> <a href="/tags/model/" style="font-size: 15.1px;">model</a> <a href="/tags/monent/" style="font-size: 14px;">monent</a> <a href="/tags/mopcon/" style="font-size: 14px;">mopcon</a> <a href="/tags/nginx/" style="font-size: 15.1px;">nginx</a> <a href="/tags/ngork/" style="font-size: 14px;">ngork</a> <a href="/tags/node-sass/" style="font-size: 14px;">node-sass</a> <a href="/tags/nodejs/" style="font-size: 24.97px;">nodejs</a> <a href="/tags/npm/" style="font-size: 16.19px;">npm</a> <a href="/tags/oo/" style="font-size: 14px;">oo</a> <a href="/tags/opacity/" style="font-size: 14px;">opacity</a> <a href="/tags/orm/" style="font-size: 17.29px;">orm</a> <a href="/tags/outline/" style="font-size: 14px;">outline</a> <a href="/tags/pm2/" style="font-size: 14px;">pm2</a> <a href="/tags/postman/" style="font-size: 14px;">postman</a> <a href="/tags/prettier/" style="font-size: 15.1px;">prettier</a> <a href="/tags/promise/" style="font-size: 15.1px;">promise</a> <a href="/tags/protractor/" style="font-size: 14px;">protractor</a> <a href="/tags/proxy/" style="font-size: 14px;">proxy</a> <a href="/tags/pure-component/" style="font-size: 14px;">pure component</a> <a href="/tags/python/" style="font-size: 22.77px;">python</a> <a href="/tags/sass/" style="font-size: 14px;">sass</a> <a href="/tags/sequelize/" style="font-size: 26.06px;">sequelize</a> <a href="/tags/shell/" style="font-size: 16.19px;">shell</a> <a href="/tags/short-coding/" style="font-size: 14px;">short coding</a> <a href="/tags/sign-in/" style="font-size: 14px;">sign-in</a> <a href="/tags/slot/" style="font-size: 14px;">slot</a> <a href="/tags/spaghetti-code/" style="font-size: 14px;">spaghetti code</a> <a href="/tags/spy/" style="font-size: 14px;">spy</a> <a href="/tags/ssl/" style="font-size: 14px;">ssl</a> <a href="/tags/static/" style="font-size: 14px;">static</a> <a href="/tags/stub/" style="font-size: 14px;">stub</a> <a href="/tags/sublime-text2/" style="font-size: 23.87px;">sublime text2</a> <a href="/tags/swap/" style="font-size: 14px;">swap</a> <a href="/tags/swing-dance/" style="font-size: 14px;">swing dance</a> <a href="/tags/tc39/" style="font-size: 14px;">tc39</a> <a href="/tags/test-double/" style="font-size: 14px;">test double</a> <a href="/tags/top-down/" style="font-size: 14px;">top down</a> <a href="/tags/training-camp/" style="font-size: 37.03px;">training camp</a> <a href="/tags/transition/" style="font-size: 14px;">transition</a> <a href="/tags/unit-test/" style="font-size: 14px;">unit test</a> <a href="/tags/unit-testing/" style="font-size: 15.1px;">unit testing</a> <a href="/tags/v-model/" style="font-size: 14px;">v-model</a> <a href="/tags/vee-validate/" style="font-size: 14px;">vee-validate</a> <a href="/tags/viewport/" style="font-size: 14px;">viewport</a> <a href="/tags/visibility/" style="font-size: 14px;">visibility</a> <a href="/tags/vue/" style="font-size: 43.61px;">vue</a> <a href="/tags/vue-cli/" style="font-size: 15.1px;">vue-cli</a> <a href="/tags/vue-loader/" style="font-size: 14px;">vue-loader</a> <a href="/tags/vue-masonry/" style="font-size: 14px;">vue-masonry</a> <a href="/tags/vue-router/" style="font-size: 16.19px;">vue-router</a> <a href="/tags/vue-slot/" style="font-size: 14px;">vue-slot</a> <a href="/tags/vue-js/" style="font-size: 40.32px;">vue.js</a> <a href="/tags/vue-js%E9%80%B2%E9%9A%8E%E5%BF%83%E6%B3%95/" style="font-size: 14px;">vue.js進階心法</a> <a href="/tags/vuex/" style="font-size: 16.19px;">vuex</a> <a href="/tags/w3c/" style="font-size: 14px;">w3c</a> <a href="/tags/web/" style="font-size: 14px;">web</a> <a href="/tags/web-camp/" style="font-size: 23.87px;">web camp</a> <a href="/tags/webpack/" style="font-size: 29.35px;">webpack</a> <a href="/tags/webpack-loader/" style="font-size: 14px;">webpack loader</a> <a href="/tags/whatwg/" style="font-size: 14px;">whatwg</a> <a href="/tags/which/" style="font-size: 14px;">which</a> <a href="/tags/wiki/" style="font-size: 24.97px;">wiki</a> <a href="/tags/zip/" style="font-size: 14px;">zip</a> <a href="/tags/zsh/" style="font-size: 14px;">zsh</a> <a href="/tags/%E4%B8%83%E8%82%A1%E5%AE%9B%E8%93%81%E5%AE%B6%E5%85%A9%E5%A4%A9%E4%B8%80%E5%A4%9C/" style="font-size: 19.48px;">七股宛蓁家兩天一夜</a> <a href="/tags/%E4%B8%89%E7%9B%B8%E6%95%B4%E6%B5%81/" style="font-size: 14px;">三相整流</a> <a href="/tags/%E4%B8%89%E7%9B%B8%E7%99%BC%E9%9B%BB/" style="font-size: 15.1px;">三相發電</a> <a href="/tags/%E4%B8%8D%E9%81%A9%E4%BB%BB/" style="font-size: 14px;">不適任</a> <a href="/tags/%E4%B8%AD%E6%9F%B1/" style="font-size: 14px;">中柱</a> <a href="/tags/%E4%BA%BA%E5%8A%9B%E8%B3%87%E6%BA%90/" style="font-size: 15.1px;">人力資源</a> <a href="/tags/%E4%BA%BA%E6%9C%88%E7%A5%9E%E8%A9%B1/" style="font-size: 19.48px;">人月神話</a> <a href="/tags/%E4%BA%BA%E6%A9%9F%E4%BA%92%E5%8B%95/" style="font-size: 14px;">人機互動</a> <a href="/tags/%E4%BD%A0%E6%89%80%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84JS/" style="font-size: 15.1px;">你所不知道的JS</a> <a href="/tags/%E4%BD%A0%E6%89%80%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84js/" style="font-size: 14px;">你所不知道的js</a> <a href="/tags/%E4%BD%BF%E7%94%A8%E5%B1%80%E9%99%90/" style="font-size: 14px;">使用局限</a> <a href="/tags/%E5%81%9A%E8%87%AA%E5%B7%B1%E7%9A%84%E7%94%9F%E5%91%BD%E8%A8%AD%E8%A8%88%E5%B8%AB/" style="font-size: 14px;">做自己的生命設計師</a> <a href="/tags/%E5%85%A7%E8%81%9A/" style="font-size: 14px;">內聚</a> <a href="/tags/%E5%85%A7%E8%81%9A%E6%80%A7/" style="font-size: 14px;">內聚性</a> <a href="/tags/%E5%85%A8%E5%9F%9F%E8%AE%8A%E6%95%B8/" style="font-size: 14px;">全域變數</a> <a href="/tags/%E5%86%8D%E8%AE%80%E4%B8%80%E6%9C%AC%E6%9B%B8/" style="font-size: 15.1px;">再讀一本書</a> <a href="/tags/%E5%87%B1%E5%AE%87%E7%9A%93%E6%9C%88/" style="font-size: 14px;">凱宇皓月</a> <a href="/tags/%E5%88%86%E4%BA%AB/" style="font-size: 16.19px;">分享</a> <a href="/tags/%E5%89%8D%E7%BD%AE%E8%99%95%E7%90%86%E5%99%A8/" style="font-size: 14px;">前置處理器</a> <a href="/tags/%E5%8B%95%E7%95%AB%E7%89%B9%E6%95%88/" style="font-size: 14px;">動畫特效</a> <a href="/tags/%E5%8C%88%E7%89%99%E5%88%A9%E5%91%BD%E5%90%8D%E6%B3%95/" style="font-size: 14px;">匈牙利命名法</a> <a href="/tags/%E5%8D%81%E5%B9%B4%E4%B9%8B%E5%BE%8C%E6%88%90%E7%82%BA%E5%A4%A7%E5%B8%AB/" style="font-size: 14px;">十年之後成為大師</a> <a href="/tags/%E5%8F%A3%E8%80%B3%E7%9B%B8%E5%82%B3/" style="font-size: 14px;">口耳相傳</a> <a href="/tags/%E5%8F%B0%E5%8D%97/" style="font-size: 14px;">台南</a> <a href="/tags/%E5%91%BD%E5%90%8D/" style="font-size: 14px;">命名</a> <a href="/tags/%E5%92%8C%E9%81%93%E6%9C%8D%E8%AA%AA%E8%A9%B1/" style="font-size: 31.55px;">和道服說話</a> <a href="/tags/%E5%9B%9E%E9%A5%8B/" style="font-size: 14px;">回饋</a> <a href="/tags/%E5%9C%96%E8%A7%A3%E6%9F%94%E9%81%93%E4%B9%8B%E8%A1%93/" style="font-size: 29.35px;">圖解柔道之術</a> <a href="/tags/%E5%9C%98%E9%9A%8A%E6%BA%9D%E9%80%9A%E6%8A%80%E5%B7%A7/" style="font-size: 18.39px;">團隊溝通技巧</a> <a href="/tags/%E5%9C%A8%E9%81%93%E9%A4%A8%E7%9A%84%E6%97%A5%E5%AD%90/" style="font-size: 39.23px;">在道館的日子</a> <a href="/tags/%E5%A5%BD%E6%83%B3%E5%B7%A5%E4%BD%9C%E5%AE%A4/" style="font-size: 29.35px;">好想工作室</a> <a href="/tags/%E5%A5%BD%E6%83%B3%E5%B7%A5%E5%AE%A4/" style="font-size: 14px;">好想工室</a> <a href="/tags/%E5%AD%97%E5%9E%8B%E8%A8%AD%E5%AE%9A/" style="font-size: 20.58px;">字型設定</a> <a href="/tags/%E5%AD%B8%E5%93%A1/" style="font-size: 15.1px;">學員</a> <a href="/tags/%E5%AD%B8%E5%BE%92/" style="font-size: 14px;">學徒</a> <a href="/tags/%E5%AD%B8%E7%BF%92/" style="font-size: 14px;">學習</a> <a href="/tags/%E5%AE%8C%E7%BE%8E-camp-%E9%80%B2%E5%8C%96%E8%AB%96/" style="font-size: 15.1px;">完美 camp 進化論</a> <a href="/tags/%E5%AE%9A%E7%BE%A9/" style="font-size: 14px;">定義</a> <a href="/tags/%E5%AE%A3%E5%91%8A/" style="font-size: 14px;">宣告</a> <a href="/tags/%E5%AE%B6%E5%AE%B6%E6%9C%89%E6%9C%AC%E9%9B%A3%E5%94%B8%E7%9A%84%E7%B6%93/" style="font-size: 17.29px;">家家有本難唸的經</a> <a href="/tags/%E5%AE%B9%E5%99%A8/" style="font-size: 14px;">容器</a> <a href="/tags/%E5%B0%8D%E6%87%89%E6%80%A7/" style="font-size: 14px;">對應性</a> <a href="/tags/%E5%B0%8F%E6%97%85%E8%A1%8C/" style="font-size: 38.13px;">小旅行</a> <a href="/tags/%E5%B7%A5%E6%A5%AD%E9%A2%A8/" style="font-size: 14px;">工業風</a> <a href="/tags/%E5%BB%BA%E7%BD%AE/" style="font-size: 14px;">建置</a> <a href="/tags/%E5%BD%B1%E5%83%8F%E8%99%95%E7%90%86/" style="font-size: 14px;">影像處理</a> <a href="/tags/%E5%BE%8C%E6%90%96%E8%87%82/" style="font-size: 14px;">後搖臂</a> <a href="/tags/%E6%80%A6%E7%84%B6%E5%BF%83%E5%8B%95%E7%9A%84%E4%BA%BA%E7%94%9F%E6%95%B4%E7%90%86%E9%AD%94%E6%B3%95/" style="font-size: 16.19px;">怦然心動的人生整理魔法</a> <a href="/tags/%E6%83%B3%E7%9F%A5%E9%81%93%E5%97%8E%EF%BC%9F/" style="font-size: 14px;">想知道嗎？</a> <a href="/tags/%E6%89%8B%E6%8A%8A%E9%96%8B%E9%97%9C/" style="font-size: 14px;">手把開關</a> <a href="/tags/%E6%89%93%E9%80%A0%E8%BB%9F%E9%AB%94%E5%9C%98%E9%9A%8A/" style="font-size: 14px;">打造軟體團隊</a> <a href="/tags/%E6%8A%80%E8%A1%93%E5%82%B5/" style="font-size: 15.1px;">技術債</a> <a href="/tags/%E6%8A%B1%E6%80%A8VC6/" style="font-size: 31.55px;">抱怨VC6</a> <a href="/tags/%E6%8B%9B%E5%8B%9F/" style="font-size: 14px;">招募</a> <a href="/tags/%E6%8B%9B%E7%94%9F/" style="font-size: 19.48px;">招生</a> <a href="/tags/%E6%8C%87%E6%84%8F/" style="font-size: 14px;">指意</a> <a href="/tags/%E6%95%85%E9%9A%9C%E6%8E%92%E9%99%A4/" style="font-size: 14px;">故障排除</a> <a href="/tags/%E6%96%87%E4%BB%B6/" style="font-size: 14px;">文件</a> <a href="/tags/%E6%97%A5%E8%88%9E%E5%8F%B0%E5%8D%97/" style="font-size: 14px;">日舞台南</a> <a href="/tags/%E6%9C%8D%E4%B8%89%E7%9A%84%E6%97%A5%E5%AD%90/" style="font-size: 21.68px;">服三的日子</a> <a href="/tags/%E6%9D%B1%E5%B2%B8%E8%BB%8D%E6%97%85/" style="font-size: 31.55px;">東岸軍旅</a> <a href="/tags/%E6%9F%94%E9%81%93%E7%A4%BE%E8%88%87%E6%88%91/" style="font-size: 33.74px;">柔道社與我</a> <a href="/tags/%E6%A2%9D%E4%BB%B6%E7%B7%A8%E8%AD%AF/" style="font-size: 14px;">條件編譯</a> <a href="/tags/%E6%A6%82%E5%BF%B5%E6%A8%A1%E5%9E%8B/" style="font-size: 14px;">概念模型</a> <a href="/tags/%E6%A8%A1%E6%93%AC%E6%A1%88%E4%B8%BB/" style="font-size: 14px;">模擬案主</a> <a href="/tags/%E6%B2%92%E6%9C%89%E9%8A%80%E5%BD%88/" style="font-size: 14px;">沒有銀彈</a> <a href="/tags/%E6%B5%81%E6%B5%AA%E6%96%87%E7%AB%A0/" style="font-size: 46.9px;">流浪文章</a> <a href="/tags/%E6%B8%AC%E8%A9%A6%E5%B7%A5%E5%85%B7/" style="font-size: 14px;">測試工具</a> <a href="/tags/%E6%B9%AF%E7%91%AA%E6%A3%AE/" style="font-size: 14px;">湯瑪森</a> <a href="/tags/%E7%88%9B-code-%E6%94%B6%E9%9B%86%E5%99%A8/" style="font-size: 27.16px;">爛 code 收集器</a> <a href="/tags/%E7%88%AC%E8%9F%B2/" style="font-size: 14px;">爬蟲</a> <a href="/tags/%E7%89%88%E6%9C%AC%E6%8E%A7%E5%88%B6/" style="font-size: 19.48px;">版本控制</a> <a href="/tags/%E7%8B%BC%E8%A8%98%E4%BA%8B/" style="font-size: 43.61px;">狼記事</a> <a href="/tags/%E7%94%9F%E5%B9%B3%E8%99%95%E5%A5%B3%E7%A7%80%E4%B9%8B%E9%9B%BB%E8%85%A6%E8%A3%9D%E6%A9%9F/" style="font-size: 22.77px;">生平處女秀之電腦裝機</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E5%B0%8F%E4%BA%8B/" style="font-size: 14px;">生活小事</a> <a href="/tags/%E7%9B%B4%E6%B5%81-CDI/" style="font-size: 14px;">直流 CDI</a> <a href="/tags/%E7%9C%8B%E6%9B%B8/" style="font-size: 15.1px;">看書</a> <a href="/tags/%E7%9F%AD%E7%A2%BC/" style="font-size: 15.1px;">短碼</a> <a href="/tags/%E7%A0%94%E7%A9%B6%E6%89%80%E7%9A%84%E6%97%A5%E5%AD%90/" style="font-size: 30.45px;">研究所的日子</a> <a href="/tags/%E7%A4%BE%E5%A4%A7%E7%9A%84%E6%97%A5%E5%AD%90/" style="font-size: 28.26px;">社大的日子</a> <a href="/tags/%E7%A4%BE%E6%9C%8D%E7%A4%BE%E8%88%87%E6%88%91/" style="font-size: 44.71px;">社服社與我</a> <a href="/tags/%E7%A8%8B%E5%BC%8F%E7%A2%BC%E5%93%81%E8%B3%AA/" style="font-size: 14px;">程式碼品質</a> <a href="/tags/%E7%B3%99-code/" style="font-size: 40.32px;">糙 code</a> <a href="/tags/%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B/" style="font-size: 14px;">系統架構</a> <a href="/tags/%E7%B3%BB%E7%B5%B1%E8%A8%AD%E8%A8%88/" style="font-size: 14px;">系統設計</a> <a href="/tags/%E7%B6%B2%E8%AA%8C%E8%A8%98%E4%BA%8B/" style="font-size: 14px;">網誌記事</a> <a href="/tags/%E7%B6%B2%E9%A0%81%E5%88%87%E7%89%88/" style="font-size: 16.19px;">網頁切版</a> <a href="/tags/%E7%B6%B2%E9%A0%81%E5%89%8D%E7%AB%AF%E6%8A%80%E8%A1%93/" style="font-size: 18.39px;">網頁前端技術</a> <a href="/tags/%E8%80%A6%E5%90%88/" style="font-size: 14px;">耦合</a> <a href="/tags/%E8%81%96%E7%B6%93/" style="font-size: 14px;">聖經</a> <a href="/tags/%E8%85%A6%E5%8A%9B%E5%AF%86%E9%9B%86%E7%94%A2%E6%A5%AD%E7%9A%84%E4%BA%BA%E6%89%8D%E7%AE%A1%E7%90%86%E4%B9%8B%E9%81%93/" style="font-size: 14px;">腦力密集產業的人才管理之道</a> <a href="/tags/%E8%88%8A%E7%A7%8B%E8%AA%BF/" style="font-size: 17.29px;">舊秋調</a> <a href="/tags/%E8%97%9D%E8%A1%93/" style="font-size: 31.55px;">藝術</a> <a href="/tags/%E8%A1%8C%E5%88%97%E8%BC%B8%E5%85%A5%E6%B3%95/" style="font-size: 15.1px;">行列輸入法</a> <a href="/tags/%E8%A8%AD%E8%A8%88/" style="font-size: 32.65px;">設計</a> <a href="/tags/%E8%A8%AD%E8%A8%88%E5%B8%AB%E4%B9%8B%E8%B7%AF/" style="font-size: 14px;">設計師之路</a> <a href="/tags/%E8%A8%AD%E8%A8%88%E5%B8%AB%E7%9A%84%E8%B7%AF/" style="font-size: 34.84px;">設計師的路</a> <a href="/tags/%E8%A8%BB%E8%A7%A3/" style="font-size: 14px;">註解</a> <a href="/tags/%E8%A9%9E%E6%9B%B2%E5%92%AC%E5%90%88/" style="font-size: 14px;">詞曲咬合</a> <a href="/tags/%E8%B3%87%E6%96%99%E5%BA%AB/" style="font-size: 18.39px;">資料庫</a> <a href="/tags/%E8%B3%87%E6%96%99%E5%BA%AB%E6%AD%A3%E8%A6%8F%E5%89%87/" style="font-size: 14px;">資料庫正規則</a> <a href="/tags/%E8%B8%A9%E7%99%BC%E6%A1%BF/" style="font-size: 14px;">踩發桿</a> <a href="/tags/%E8%BD%89%E9%80%9F%E8%A1%A8/" style="font-size: 14px;">轉速表</a> <a href="/tags/%E8%BF%BD%E9%80%90%E6%88%91%E5%9C%A8%E5%A2%BE%E4%B8%81-%E5%A4%A9%E6%B0%A3%E6%99%B4/" style="font-size: 18.39px;">追逐我在墾丁*天氣晴</a> <a href="/tags/%E9%81%BF%E9%9C%87%E5%99%A8/" style="font-size: 14px;">避震器</a> <a href="/tags/%E9%87%8D%E6%A7%8B/" style="font-size: 16.19px;">重構</a> <a href="/tags/%E9%87%8E%E7%8B%BC/" style="font-size: 16.19px;">野狼</a> <a href="/tags/%E9%88%9E%E7%A5%90%E7%9A%84%E7%8D%A8%E7%AB%8B%E5%B1%B1%E5%85%A9%E5%A4%A9%E4%B8%80%E5%A4%9C%E9%9C%B2%E7%87%9F/" style="font-size: 17.29px;">鈞祐的獨立山兩天一夜露營</a> <a href="/tags/%E9%90%B5%E4%BA%BA%E8%B3%BD/" style="font-size: 14px;">鐵人賽</a> <a href="/tags/%E9%9B%BB%E5%AD%90DIY/" style="font-size: 15.1px;">電子DIY</a> <a href="/tags/%E9%9B%BB%E8%B7%AF/" style="font-size: 14px;">電路</a> <a href="/tags/%E9%9D%A2%E8%A9%A6/" style="font-size: 14px;">面試</a> <a href="/tags/%E9%9F%B3%E9%9F%BF%E6%8B%86%E8%A3%9D%E9%81%8E%E7%A8%8B/" style="font-size: 27.16px;">音響拆裝過程</a> <a href="/tags/%E9%A0%90%E8%A8%AD%E7%94%A8%E9%80%94/" style="font-size: 14px;">預設用途</a> <a href="/tags/%E9%AB%98%E5%93%81%E8%B3%AA/" style="font-size: 15.1px;">高品質</a> <a href="/tags/%E9%AB%98%E5%A3%93%E7%B7%9A%E5%9C%88-coil/" style="font-size: 14px;">高壓線圈 coil</a>
+    <a href="/tags/new-framework/" style="font-size: 17.19px;">.new framework</a> <a href="/tags/12th%E9%90%B5%E4%BA%BA%E8%B3%BD/" style="font-size: 40.56px;">12th鐵人賽</a> <a href="/tags/13th%E9%90%B5%E4%BA%BA%E8%B3%BD/" style="font-size: 40.56px;">13th鐵人賽</a> <a href="/tags/1597463007/" style="font-size: 14px;">1597463007</a> <a href="/tags/2018%E9%90%B5%E4%BA%BA%E8%B3%BD/" style="font-size: 42.69px;">2018鐵人賽</a> <a href="/tags/2019%E9%90%B5%E4%BA%BA%E8%B3%BD/" style="font-size: 40.56px;">2019鐵人賽</a> <a href="/tags/AI/" style="font-size: 14px;">AI</a> <a href="/tags/API-Doc/" style="font-size: 14px;">API Doc</a> <a href="/tags/Aglio/" style="font-size: 14px;">Aglio</a> <a href="/tags/Arduino/" style="font-size: 14px;">Arduino</a> <a href="/tags/Atom/" style="font-size: 16.13px;">Atom</a> <a href="/tags/Block/" style="font-size: 14px;">Block</a> <a href="/tags/Boost/" style="font-size: 16.13px;">Boost</a> <a href="/tags/Box-Model/" style="font-size: 14px;">Box Model</a> <a href="/tags/C-sharp/" style="font-size: 16.13px;">C sharp</a> <a href="/tags/CRUD/" style="font-size: 15.06px;">CRUD</a> <a href="/tags/CSS/" style="font-size: 36.31px;">CSS</a> <a href="/tags/CSS-Unit/" style="font-size: 14px;">CSS Unit</a> <a href="/tags/CSS3/" style="font-size: 14px;">CSS3</a> <a href="/tags/C-and-Cpp/" style="font-size: 48px;">C_and_Cpp</a> <a href="/tags/Code-Complete-2/" style="font-size: 25.69px;">Code Complete 2</a> <a href="/tags/Cpp%E6%B2%89%E6%80%9D%E9%8C%84/" style="font-size: 14px;">Cpp沉思錄</a> <a href="/tags/Design-Pattern/" style="font-size: 15.06px;">Design Pattern</a> <a href="/tags/Django/" style="font-size: 19.31px;">Django</a> <a href="/tags/ECMA-262/" style="font-size: 14px;">ECMA-262</a> <a href="/tags/ECMAScript/" style="font-size: 14px;">ECMAScript</a> <a href="/tags/Flex/" style="font-size: 16.13px;">Flex</a> <a href="/tags/Git/" style="font-size: 34.19px;">Git</a> <a href="/tags/HPX/" style="font-size: 14px;">HPX</a> <a href="/tags/HTML/" style="font-size: 17.19px;">HTML</a> <a href="/tags/Inline/" style="font-size: 16.13px;">Inline</a> <a href="/tags/JavaScript/" style="font-size: 31px;">JavaScript</a> <a href="/tags/Jenkins/" style="font-size: 19.31px;">Jenkins</a> <a href="/tags/KnR2/" style="font-size: 20.38px;">KnR2</a> <a href="/tags/LIFF/" style="font-size: 14px;">LIFF</a> <a href="/tags/LINE/" style="font-size: 14px;">LINE</a> <a href="/tags/MFC-controls/" style="font-size: 15.06px;">MFC controls</a> <a href="/tags/MOPCON/" style="font-size: 14px;">MOPCON</a> <a href="/tags/Media-Query/" style="font-size: 14px;">Media Query</a> <a href="/tags/OAuth/" style="font-size: 14px;">OAuth</a> <a href="/tags/Position/" style="font-size: 14px;">Position</a> <a href="/tags/Pseudo-elements/" style="font-size: 14px;">Pseudo-elements</a> <a href="/tags/RWD/" style="font-size: 16.13px;">RWD</a> <a href="/tags/Raspberry-Pi-4/" style="font-size: 17.19px;">Raspberry Pi 4</a> <a href="/tags/Render-tree/" style="font-size: 15.06px;">Render tree</a> <a href="/tags/Rulest-Order/" style="font-size: 14px;">Rulest Order</a> <a href="/tags/SVN/" style="font-size: 14px;">SVN</a> <a href="/tags/Selector/" style="font-size: 18.25px;">Selector</a> <a href="/tags/Sliverlight/" style="font-size: 16.13px;">Sliverlight</a> <a href="/tags/Specificity/" style="font-size: 14px;">Specificity</a> <a href="/tags/TC39/" style="font-size: 14px;">TC39</a> <a href="/tags/TDD/" style="font-size: 27.81px;">TDD</a> <a href="/tags/TED/" style="font-size: 15.06px;">TED</a> <a href="/tags/TED%E7%89%B9%E5%8D%80/" style="font-size: 35.25px;">TED特區</a> <a href="/tags/Transition/" style="font-size: 15.06px;">Transition</a> <a href="/tags/Ubuntu/" style="font-size: 22.5px;">Ubuntu</a> <a href="/tags/Vendor-Prefix/" style="font-size: 14px;">Vendor Prefix</a> <a href="/tags/WIN32-API-MFC/" style="font-size: 41.63px;">WIN32 API/MFC</a> <a href="/tags/XML/" style="font-size: 14px;">XML</a> <a href="/tags/XPath/" style="font-size: 14px;">XPath</a> <a href="/tags/XSLT/" style="font-size: 14px;">XSLT</a> <a href="/tags/Xilinx/" style="font-size: 18.25px;">Xilinx</a> <a href="/tags/amos/" style="font-size: 14px;">amos</a> <a href="/tags/angular1/" style="font-size: 14px;">angular1</a> <a href="/tags/angularjs/" style="font-size: 22.5px;">angularjs</a> <a href="/tags/animation/" style="font-size: 16.13px;">animation</a> <a href="/tags/api/" style="font-size: 15.06px;">api</a> <a href="/tags/array-methods/" style="font-size: 14px;">array methods</a> <a href="/tags/assertion/" style="font-size: 14px;">assertion</a> <a href="/tags/async/" style="font-size: 15.06px;">async</a> <a href="/tags/awk/" style="font-size: 14px;">awk</a> <a href="/tags/axios/" style="font-size: 15.06px;">axios</a> <a href="/tags/babel/" style="font-size: 14px;">babel</a> <a href="/tags/background/" style="font-size: 14px;">background</a> <a href="/tags/bash/" style="font-size: 14px;">bash</a> <a href="/tags/bem/" style="font-size: 14px;">bem</a> <a href="/tags/blogger/" style="font-size: 14px;">blogger</a> <a href="/tags/body/" style="font-size: 14px;">body</a> <a href="/tags/bootstrap/" style="font-size: 14px;">bootstrap</a> <a href="/tags/bootstrapvue/" style="font-size: 14px;">bootstrapvue</a> <a href="/tags/border/" style="font-size: 14px;">border</a> <a href="/tags/botton-up/" style="font-size: 14px;">botton up</a> <a href="/tags/bugTracker/" style="font-size: 14px;">bugTracker</a> <a href="/tags/callback/" style="font-size: 15.06px;">callback</a> <a href="/tags/canvas/" style="font-size: 14px;">canvas</a> <a href="/tags/chatbot/" style="font-size: 17.19px;">chatbot</a> <a href="/tags/cloud-fonts/" style="font-size: 14px;">cloud fonts</a> <a href="/tags/code-complete/" style="font-size: 14px;">code complete</a> <a href="/tags/code-golf/" style="font-size: 14px;">code golf</a> <a href="/tags/component/" style="font-size: 17.19px;">component</a> <a href="/tags/controller/" style="font-size: 14px;">controller</a> <a href="/tags/cpp/" style="font-size: 14px;">cpp</a> <a href="/tags/css/" style="font-size: 16.13px;">css</a> <a href="/tags/css-loader/" style="font-size: 14px;">css-loader</a> <a href="/tags/database/" style="font-size: 17.19px;">database</a> <a href="/tags/design-pattern/" style="font-size: 14px;">design pattern</a> <a href="/tags/developer-experience/" style="font-size: 14px;">developer experience</a> <a href="/tags/display/" style="font-size: 15.06px;">display</a> <a href="/tags/docker/" style="font-size: 16.13px;">docker</a> <a href="/tags/docsify/" style="font-size: 14px;">docsify</a> <a href="/tags/e2e/" style="font-size: 14px;">e2e</a> <a href="/tags/env/" style="font-size: 14px;">env</a> <a href="/tags/eslint/" style="font-size: 14px;">eslint</a> <a href="/tags/excel-class/" style="font-size: 14px;">excel class</a> <a href="/tags/exception/" style="font-size: 14px;">exception</a> <a href="/tags/exporess/" style="font-size: 14px;">exporess</a> <a href="/tags/express/" style="font-size: 15.06px;">express</a> <a href="/tags/facebook/" style="font-size: 17.19px;">facebook</a> <a href="/tags/file-api/" style="font-size: 15.06px;">file api</a> <a href="/tags/file-loader/" style="font-size: 14px;">file-loader</a> <a href="/tags/filter/" style="font-size: 14px;">filter</a> <a href="/tags/flex-grow/" style="font-size: 14px;">flex-grow</a> <a href="/tags/flex-shrink/" style="font-size: 14px;">flex-shrink</a> <a href="/tags/float/" style="font-size: 14px;">float</a> <a href="/tags/fontawesome/" style="font-size: 14px;">fontawesome</a> <a href="/tags/for-loop/" style="font-size: 14px;">for-loop</a> <a href="/tags/foreign-key/" style="font-size: 16.13px;">foreign key</a> <a href="/tags/function/" style="font-size: 16.13px;">function</a> <a href="/tags/git/" style="font-size: 18.25px;">git</a> <a href="/tags/git-log/" style="font-size: 14px;">git log</a> <a href="/tags/git-reset/" style="font-size: 14px;">git reset</a> <a href="/tags/git-ftp/" style="font-size: 14px;">git-ftp</a> <a href="/tags/gitalk/" style="font-size: 14px;">gitalk</a> <a href="/tags/god-object/" style="font-size: 14px;">god object</a> <a href="/tags/google/" style="font-size: 15.06px;">google</a> <a href="/tags/gulp/" style="font-size: 14px;">gulp</a> <a href="/tags/hackmd/" style="font-size: 15.06px;">hackmd</a> <a href="/tags/hash/" style="font-size: 14px;">hash</a> <a href="/tags/heroku/" style="font-size: 14px;">heroku</a> <a href="/tags/hexo/" style="font-size: 29.94px;">hexo</a> <a href="/tags/hpx-%E5%8F%B0%E5%8D%97%E8%AE%80%E6%9B%B8%E6%9C%83/" style="font-size: 14px;">hpx 台南讀書會</a> <a href="/tags/http/" style="font-size: 14px;">http</a> <a href="/tags/https/" style="font-size: 15.06px;">https</a> <a href="/tags/husky/" style="font-size: 14px;">husky</a> <a href="/tags/ieee754/" style="font-size: 14px;">ieee754</a> <a href="/tags/if/" style="font-size: 15.06px;">if</a> <a href="/tags/if-else/" style="font-size: 14px;">if-else</a> <a href="/tags/if-else-if/" style="font-size: 14px;">if-else-if</a> <a href="/tags/import/" style="font-size: 14px;">import</a> <a href="/tags/iview/" style="font-size: 14px;">iview</a> <a href="/tags/ivuew/" style="font-size: 14px;">ivuew</a> <a href="/tags/javascript/" style="font-size: 45.88px;">javascript</a> <a href="/tags/jest/" style="font-size: 24.63px;">jest</a> <a href="/tags/jquery/" style="font-size: 14px;">jquery</a> <a href="/tags/json/" style="font-size: 14px;">json</a> <a href="/tags/kata/" style="font-size: 14px;">kata</a> <a href="/tags/keyframes/" style="font-size: 15.06px;">keyframes</a> <a href="/tags/linux/" style="font-size: 14px;">linux</a> <a href="/tags/login/" style="font-size: 14px;">login</a> <a href="/tags/magic-number/" style="font-size: 14px;">magic number</a> <a href="/tags/mariadb/" style="font-size: 18.25px;">mariadb</a> <a href="/tags/markdown/" style="font-size: 18.25px;">markdown</a> <a href="/tags/mentor/" style="font-size: 16.13px;">mentor</a> <a href="/tags/migration/" style="font-size: 16.13px;">migration</a> <a href="/tags/mixin/" style="font-size: 14px;">mixin</a> <a href="/tags/mock/" style="font-size: 14px;">mock</a> <a href="/tags/model/" style="font-size: 15.06px;">model</a> <a href="/tags/monent/" style="font-size: 14px;">monent</a> <a href="/tags/mopcon/" style="font-size: 14px;">mopcon</a> <a href="/tags/nginx/" style="font-size: 15.06px;">nginx</a> <a href="/tags/ngork/" style="font-size: 14px;">ngork</a> <a href="/tags/node-sass/" style="font-size: 14px;">node-sass</a> <a href="/tags/nodejs/" style="font-size: 24.63px;">nodejs</a> <a href="/tags/npm/" style="font-size: 16.13px;">npm</a> <a href="/tags/oo/" style="font-size: 14px;">oo</a> <a href="/tags/opacity/" style="font-size: 14px;">opacity</a> <a href="/tags/orm/" style="font-size: 17.19px;">orm</a> <a href="/tags/outline/" style="font-size: 14px;">outline</a> <a href="/tags/pm2/" style="font-size: 14px;">pm2</a> <a href="/tags/postman/" style="font-size: 14px;">postman</a> <a href="/tags/prettier/" style="font-size: 15.06px;">prettier</a> <a href="/tags/promise/" style="font-size: 15.06px;">promise</a> <a href="/tags/protractor/" style="font-size: 14px;">protractor</a> <a href="/tags/proxy/" style="font-size: 14px;">proxy</a> <a href="/tags/pure-component/" style="font-size: 14px;">pure component</a> <a href="/tags/python/" style="font-size: 22.5px;">python</a> <a href="/tags/sass/" style="font-size: 14px;">sass</a> <a href="/tags/sequelize/" style="font-size: 25.69px;">sequelize</a> <a href="/tags/shell/" style="font-size: 16.13px;">shell</a> <a href="/tags/short-coding/" style="font-size: 14px;">short coding</a> <a href="/tags/sign-in/" style="font-size: 14px;">sign-in</a> <a href="/tags/slot/" style="font-size: 14px;">slot</a> <a href="/tags/spaghetti-code/" style="font-size: 14px;">spaghetti code</a> <a href="/tags/spy/" style="font-size: 14px;">spy</a> <a href="/tags/ssl/" style="font-size: 14px;">ssl</a> <a href="/tags/static/" style="font-size: 14px;">static</a> <a href="/tags/stub/" style="font-size: 14px;">stub</a> <a href="/tags/sublime-text2/" style="font-size: 23.56px;">sublime text2</a> <a href="/tags/swap/" style="font-size: 14px;">swap</a> <a href="/tags/swing-dance/" style="font-size: 14px;">swing dance</a> <a href="/tags/tc39/" style="font-size: 14px;">tc39</a> <a href="/tags/test-double/" style="font-size: 14px;">test double</a> <a href="/tags/top-down/" style="font-size: 14px;">top down</a> <a href="/tags/training-camp/" style="font-size: 37.38px;">training camp</a> <a href="/tags/transition/" style="font-size: 14px;">transition</a> <a href="/tags/unit-test/" style="font-size: 14px;">unit test</a> <a href="/tags/unit-testing/" style="font-size: 15.06px;">unit testing</a> <a href="/tags/v-model/" style="font-size: 14px;">v-model</a> <a href="/tags/vee-validate/" style="font-size: 14px;">vee-validate</a> <a href="/tags/viewport/" style="font-size: 14px;">viewport</a> <a href="/tags/visibility/" style="font-size: 14px;">visibility</a> <a href="/tags/vue/" style="font-size: 43.75px;">vue</a> <a href="/tags/vue-cli/" style="font-size: 15.06px;">vue-cli</a> <a href="/tags/vue-loader/" style="font-size: 14px;">vue-loader</a> <a href="/tags/vue-masonry/" style="font-size: 14px;">vue-masonry</a> <a href="/tags/vue-router/" style="font-size: 16.13px;">vue-router</a> <a href="/tags/vue-slot/" style="font-size: 14px;">vue-slot</a> <a href="/tags/vue-js/" style="font-size: 40.56px;">vue.js</a> <a href="/tags/vue-js%E9%80%B2%E9%9A%8E%E5%BF%83%E6%B3%95/" style="font-size: 14px;">vue.js進階心法</a> <a href="/tags/vuex/" style="font-size: 16.13px;">vuex</a> <a href="/tags/w3c/" style="font-size: 14px;">w3c</a> <a href="/tags/web/" style="font-size: 14px;">web</a> <a href="/tags/web-camp/" style="font-size: 23.56px;">web camp</a> <a href="/tags/webpack/" style="font-size: 28.88px;">webpack</a> <a href="/tags/webpack-loader/" style="font-size: 14px;">webpack loader</a> <a href="/tags/whatwg/" style="font-size: 14px;">whatwg</a> <a href="/tags/which/" style="font-size: 14px;">which</a> <a href="/tags/wiki/" style="font-size: 24.63px;">wiki</a> <a href="/tags/zip/" style="font-size: 14px;">zip</a> <a href="/tags/zsh/" style="font-size: 14px;">zsh</a> <a href="/tags/%E4%B8%83%E8%82%A1%E5%AE%9B%E8%93%81%E5%AE%B6%E5%85%A9%E5%A4%A9%E4%B8%80%E5%A4%9C/" style="font-size: 19.31px;">七股宛蓁家兩天一夜</a> <a href="/tags/%E4%B8%89%E7%9B%B8%E6%95%B4%E6%B5%81/" style="font-size: 14px;">三相整流</a> <a href="/tags/%E4%B8%89%E7%9B%B8%E7%99%BC%E9%9B%BB/" style="font-size: 15.06px;">三相發電</a> <a href="/tags/%E4%B8%8D%E9%81%A9%E4%BB%BB/" style="font-size: 14px;">不適任</a> <a href="/tags/%E4%B8%AD%E6%9F%B1/" style="font-size: 14px;">中柱</a> <a href="/tags/%E4%BA%BA%E5%8A%9B%E8%B3%87%E6%BA%90/" style="font-size: 15.06px;">人力資源</a> <a href="/tags/%E4%BA%BA%E6%9C%88%E7%A5%9E%E8%A9%B1/" style="font-size: 19.31px;">人月神話</a> <a href="/tags/%E4%BA%BA%E6%A9%9F%E4%BA%92%E5%8B%95/" style="font-size: 14px;">人機互動</a> <a href="/tags/%E4%BD%A0%E6%89%80%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84JS/" style="font-size: 15.06px;">你所不知道的JS</a> <a href="/tags/%E4%BD%A0%E6%89%80%E4%B8%8D%E7%9F%A5%E9%81%93%E7%9A%84js/" style="font-size: 14px;">你所不知道的js</a> <a href="/tags/%E4%BD%BF%E7%94%A8%E5%B1%80%E9%99%90/" style="font-size: 14px;">使用局限</a> <a href="/tags/%E5%81%9A%E8%87%AA%E5%B7%B1%E7%9A%84%E7%94%9F%E5%91%BD%E8%A8%AD%E8%A8%88%E5%B8%AB/" style="font-size: 14px;">做自己的生命設計師</a> <a href="/tags/%E5%85%A7%E8%81%9A/" style="font-size: 14px;">內聚</a> <a href="/tags/%E5%85%A7%E8%81%9A%E6%80%A7/" style="font-size: 14px;">內聚性</a> <a href="/tags/%E5%85%A8%E5%9F%9F%E8%AE%8A%E6%95%B8/" style="font-size: 14px;">全域變數</a> <a href="/tags/%E5%86%8D%E8%AE%80%E4%B8%80%E6%9C%AC%E6%9B%B8/" style="font-size: 15.06px;">再讀一本書</a> <a href="/tags/%E5%87%B1%E5%AE%87%E7%9A%93%E6%9C%88/" style="font-size: 14px;">凱宇皓月</a> <a href="/tags/%E5%88%86%E4%BA%AB/" style="font-size: 16.13px;">分享</a> <a href="/tags/%E5%89%8D%E7%BD%AE%E8%99%95%E7%90%86%E5%99%A8/" style="font-size: 14px;">前置處理器</a> <a href="/tags/%E5%8B%95%E7%95%AB%E7%89%B9%E6%95%88/" style="font-size: 14px;">動畫特效</a> <a href="/tags/%E5%8C%88%E7%89%99%E5%88%A9%E5%91%BD%E5%90%8D%E6%B3%95/" style="font-size: 14px;">匈牙利命名法</a> <a href="/tags/%E5%8D%81%E5%B9%B4%E4%B9%8B%E5%BE%8C%E6%88%90%E7%82%BA%E5%A4%A7%E5%B8%AB/" style="font-size: 14px;">十年之後成為大師</a> <a href="/tags/%E5%8F%A3%E8%80%B3%E7%9B%B8%E5%82%B3/" style="font-size: 14px;">口耳相傳</a> <a href="/tags/%E5%8F%B0%E5%8D%97/" style="font-size: 14px;">台南</a> <a href="/tags/%E5%91%BD%E5%90%8D/" style="font-size: 14px;">命名</a> <a href="/tags/%E5%92%8C%E9%81%93%E6%9C%8D%E8%AA%AA%E8%A9%B1/" style="font-size: 31px;">和道服說話</a> <a href="/tags/%E5%9B%9E%E9%A5%8B/" style="font-size: 14px;">回饋</a> <a href="/tags/%E5%9C%96%E8%A7%A3%E6%9F%94%E9%81%93%E4%B9%8B%E8%A1%93/" style="font-size: 28.88px;">圖解柔道之術</a> <a href="/tags/%E5%9C%98%E9%9A%8A%E6%BA%9D%E9%80%9A%E6%8A%80%E5%B7%A7/" style="font-size: 18.25px;">團隊溝通技巧</a> <a href="/tags/%E5%9C%A8%E9%81%93%E9%A4%A8%E7%9A%84%E6%97%A5%E5%AD%90/" style="font-size: 39.5px;">在道館的日子</a> <a href="/tags/%E5%A5%BD%E6%83%B3%E5%B7%A5%E4%BD%9C%E5%AE%A4/" style="font-size: 28.88px;">好想工作室</a> <a href="/tags/%E5%A5%BD%E6%83%B3%E5%B7%A5%E5%AE%A4/" style="font-size: 14px;">好想工室</a> <a href="/tags/%E5%AD%97%E5%9E%8B%E8%A8%AD%E5%AE%9A/" style="font-size: 20.38px;">字型設定</a> <a href="/tags/%E5%AD%B8%E5%93%A1/" style="font-size: 15.06px;">學員</a> <a href="/tags/%E5%AD%B8%E5%BE%92/" style="font-size: 14px;">學徒</a> <a href="/tags/%E5%AD%B8%E7%BF%92/" style="font-size: 15.06px;">學習</a> <a href="/tags/%E5%AE%8C%E7%BE%8E-camp-%E9%80%B2%E5%8C%96%E8%AB%96/" style="font-size: 15.06px;">完美 camp 進化論</a> <a href="/tags/%E5%AE%9A%E7%BE%A9/" style="font-size: 14px;">定義</a> <a href="/tags/%E5%AE%A3%E5%91%8A/" style="font-size: 14px;">宣告</a> <a href="/tags/%E5%AE%B6%E5%AE%B6%E6%9C%89%E6%9C%AC%E9%9B%A3%E5%94%B8%E7%9A%84%E7%B6%93/" style="font-size: 17.19px;">家家有本難唸的經</a> <a href="/tags/%E5%AE%B9%E5%99%A8/" style="font-size: 14px;">容器</a> <a href="/tags/%E5%B0%8D%E6%87%89%E6%80%A7/" style="font-size: 14px;">對應性</a> <a href="/tags/%E5%B0%8F%E6%97%85%E8%A1%8C/" style="font-size: 38.44px;">小旅行</a> <a href="/tags/%E5%B7%A5%E6%A5%AD%E9%A2%A8/" style="font-size: 14px;">工業風</a> <a href="/tags/%E5%BB%BA%E7%BD%AE/" style="font-size: 14px;">建置</a> <a href="/tags/%E5%BD%B1%E5%83%8F%E8%99%95%E7%90%86/" style="font-size: 14px;">影像處理</a> <a href="/tags/%E5%BE%8C%E6%90%96%E8%87%82/" style="font-size: 14px;">後搖臂</a> <a href="/tags/%E6%80%A6%E7%84%B6%E5%BF%83%E5%8B%95%E7%9A%84%E4%BA%BA%E7%94%9F%E6%95%B4%E7%90%86%E9%AD%94%E6%B3%95/" style="font-size: 16.13px;">怦然心動的人生整理魔法</a> <a href="/tags/%E6%83%B3%E7%9F%A5%E9%81%93%E5%97%8E%EF%BC%9F/" style="font-size: 14px;">想知道嗎？</a> <a href="/tags/%E6%89%8B%E6%8A%8A%E9%96%8B%E9%97%9C/" style="font-size: 14px;">手把開關</a> <a href="/tags/%E6%89%93%E9%80%A0%E8%BB%9F%E9%AB%94%E5%9C%98%E9%9A%8A/" style="font-size: 14px;">打造軟體團隊</a> <a href="/tags/%E6%8A%80%E8%A1%93%E5%82%B5/" style="font-size: 15.06px;">技術債</a> <a href="/tags/%E6%8A%B1%E6%80%A8VC6/" style="font-size: 31px;">抱怨VC6</a> <a href="/tags/%E6%8B%9B%E5%8B%9F/" style="font-size: 14px;">招募</a> <a href="/tags/%E6%8B%9B%E7%94%9F/" style="font-size: 19.31px;">招生</a> <a href="/tags/%E6%8C%87%E6%84%8F/" style="font-size: 14px;">指意</a> <a href="/tags/%E6%95%85%E9%9A%9C%E6%8E%92%E9%99%A4/" style="font-size: 14px;">故障排除</a> <a href="/tags/%E6%96%87%E4%BB%B6/" style="font-size: 14px;">文件</a> <a href="/tags/%E6%97%A5%E8%88%9E%E5%8F%B0%E5%8D%97/" style="font-size: 14px;">日舞台南</a> <a href="/tags/%E6%9C%8D%E4%B8%89%E7%9A%84%E6%97%A5%E5%AD%90/" style="font-size: 21.44px;">服三的日子</a> <a href="/tags/%E6%9D%B1%E5%B2%B8%E8%BB%8D%E6%97%85/" style="font-size: 31px;">東岸軍旅</a> <a href="/tags/%E6%9F%94%E9%81%93%E7%A4%BE%E8%88%87%E6%88%91/" style="font-size: 33.13px;">柔道社與我</a> <a href="/tags/%E6%A2%9D%E4%BB%B6%E7%B7%A8%E8%AD%AF/" style="font-size: 14px;">條件編譯</a> <a href="/tags/%E6%A6%82%E5%BF%B5%E6%A8%A1%E5%9E%8B/" style="font-size: 14px;">概念模型</a> <a href="/tags/%E6%A8%A1%E6%93%AC%E6%A1%88%E4%B8%BB/" style="font-size: 14px;">模擬案主</a> <a href="/tags/%E6%B2%92%E6%9C%89%E9%8A%80%E5%BD%88/" style="font-size: 14px;">沒有銀彈</a> <a href="/tags/%E6%B5%81%E6%B5%AA%E6%96%87%E7%AB%A0/" style="font-size: 46.94px;">流浪文章</a> <a href="/tags/%E6%B8%AC%E8%A9%A6%E5%B7%A5%E5%85%B7/" style="font-size: 14px;">測試工具</a> <a href="/tags/%E6%B9%AF%E7%91%AA%E6%A3%AE/" style="font-size: 14px;">湯瑪森</a> <a href="/tags/%E7%88%9B-code-%E6%94%B6%E9%9B%86%E5%99%A8/" style="font-size: 26.75px;">爛 code 收集器</a> <a href="/tags/%E7%88%AC%E8%9F%B2/" style="font-size: 14px;">爬蟲</a> <a href="/tags/%E7%89%88%E6%9C%AC%E6%8E%A7%E5%88%B6/" style="font-size: 19.31px;">版本控制</a> <a href="/tags/%E7%8B%BC%E8%A8%98%E4%BA%8B/" style="font-size: 43.75px;">狼記事</a> <a href="/tags/%E7%94%9F%E5%B9%B3%E8%99%95%E5%A5%B3%E7%A7%80%E4%B9%8B%E9%9B%BB%E8%85%A6%E8%A3%9D%E6%A9%9F/" style="font-size: 22.5px;">生平處女秀之電腦裝機</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E5%B0%8F%E4%BA%8B/" style="font-size: 14px;">生活小事</a> <a href="/tags/%E7%9B%B4%E6%B5%81-CDI/" style="font-size: 14px;">直流 CDI</a> <a href="/tags/%E7%9C%8B%E6%9B%B8/" style="font-size: 15.06px;">看書</a> <a href="/tags/%E7%9F%AD%E7%A2%BC/" style="font-size: 15.06px;">短碼</a> <a href="/tags/%E7%A0%94%E7%A9%B6%E6%89%80%E7%9A%84%E6%97%A5%E5%AD%90/" style="font-size: 29.94px;">研究所的日子</a> <a href="/tags/%E7%A4%BE%E5%A4%A7%E7%9A%84%E6%97%A5%E5%AD%90/" style="font-size: 27.81px;">社大的日子</a> <a href="/tags/%E7%A4%BE%E6%9C%8D%E7%A4%BE%E8%88%87%E6%88%91/" style="font-size: 44.81px;">社服社與我</a> <a href="/tags/%E7%A8%8B%E5%BC%8F%E7%A2%BC%E5%93%81%E8%B3%AA/" style="font-size: 14px;">程式碼品質</a> <a href="/tags/%E7%B3%99-code/" style="font-size: 40.56px;">糙 code</a> <a href="/tags/%E7%B3%BB%E7%B5%B1%E6%9E%B6%E6%A7%8B/" style="font-size: 14px;">系統架構</a> <a href="/tags/%E7%B3%BB%E7%B5%B1%E8%A8%AD%E8%A8%88/" style="font-size: 14px;">系統設計</a> <a href="/tags/%E7%B6%B2%E8%AA%8C%E8%A8%98%E4%BA%8B/" style="font-size: 14px;">網誌記事</a> <a href="/tags/%E7%B6%B2%E9%A0%81%E5%88%87%E7%89%88/" style="font-size: 16.13px;">網頁切版</a> <a href="/tags/%E7%B6%B2%E9%A0%81%E5%89%8D%E7%AB%AF%E6%8A%80%E8%A1%93/" style="font-size: 18.25px;">網頁前端技術</a> <a href="/tags/%E8%80%A6%E5%90%88/" style="font-size: 14px;">耦合</a> <a href="/tags/%E8%81%96%E7%B6%93/" style="font-size: 14px;">聖經</a> <a href="/tags/%E8%85%A6%E5%8A%9B%E5%AF%86%E9%9B%86%E7%94%A2%E6%A5%AD%E7%9A%84%E4%BA%BA%E6%89%8D%E7%AE%A1%E7%90%86%E4%B9%8B%E9%81%93/" style="font-size: 14px;">腦力密集產業的人才管理之道</a> <a href="/tags/%E8%88%8A%E7%A7%8B%E8%AA%BF/" style="font-size: 17.19px;">舊秋調</a> <a href="/tags/%E8%97%9D%E8%A1%93/" style="font-size: 31px;">藝術</a> <a href="/tags/%E8%A1%8C%E5%88%97%E8%BC%B8%E5%85%A5%E6%B3%95/" style="font-size: 15.06px;">行列輸入法</a> <a href="/tags/%E8%A8%AD%E8%A8%88/" style="font-size: 32.06px;">設計</a> <a href="/tags/%E8%A8%AD%E8%A8%88%E5%B8%AB%E4%B9%8B%E8%B7%AF/" style="font-size: 14px;">設計師之路</a> <a href="/tags/%E8%A8%AD%E8%A8%88%E5%B8%AB%E7%9A%84%E8%B7%AF/" style="font-size: 34.19px;">設計師的路</a> <a href="/tags/%E8%A8%BB%E8%A7%A3/" style="font-size: 14px;">註解</a> <a href="/tags/%E8%A9%9E%E6%9B%B2%E5%92%AC%E5%90%88/" style="font-size: 14px;">詞曲咬合</a> <a href="/tags/%E8%B3%87%E6%96%99%E5%BA%AB/" style="font-size: 18.25px;">資料庫</a> <a href="/tags/%E8%B3%87%E6%96%99%E5%BA%AB%E6%AD%A3%E8%A6%8F%E5%89%87/" style="font-size: 14px;">資料庫正規則</a> <a href="/tags/%E8%B8%A9%E7%99%BC%E6%A1%BF/" style="font-size: 14px;">踩發桿</a> <a href="/tags/%E8%BD%89%E9%80%9F%E8%A1%A8/" style="font-size: 14px;">轉速表</a> <a href="/tags/%E8%BF%BD%E9%80%90%E6%88%91%E5%9C%A8%E5%A2%BE%E4%B8%81-%E5%A4%A9%E6%B0%A3%E6%99%B4/" style="font-size: 18.25px;">追逐我在墾丁*天氣晴</a> <a href="/tags/%E9%81%BF%E9%9C%87%E5%99%A8/" style="font-size: 14px;">避震器</a> <a href="/tags/%E9%87%8D%E6%A7%8B/" style="font-size: 16.13px;">重構</a> <a href="/tags/%E9%87%8E%E7%8B%BC/" style="font-size: 16.13px;">野狼</a> <a href="/tags/%E9%88%9E%E7%A5%90%E7%9A%84%E7%8D%A8%E7%AB%8B%E5%B1%B1%E5%85%A9%E5%A4%A9%E4%B8%80%E5%A4%9C%E9%9C%B2%E7%87%9F/" style="font-size: 17.19px;">鈞祐的獨立山兩天一夜露營</a> <a href="/tags/%E9%90%B5%E4%BA%BA%E8%B3%BD/" style="font-size: 14px;">鐵人賽</a> <a href="/tags/%E9%9B%BB%E5%AD%90DIY/" style="font-size: 15.06px;">電子DIY</a> <a href="/tags/%E9%9B%BB%E8%B7%AF/" style="font-size: 14px;">電路</a> <a href="/tags/%E9%9D%A2%E8%A9%A6/" style="font-size: 14px;">面試</a> <a href="/tags/%E9%9F%B3%E9%9F%BF%E6%8B%86%E8%A3%9D%E9%81%8E%E7%A8%8B/" style="font-size: 26.75px;">音響拆裝過程</a> <a href="/tags/%E9%A0%90%E8%A8%AD%E7%94%A8%E9%80%94/" style="font-size: 14px;">預設用途</a> <a href="/tags/%E9%AB%98%E5%93%81%E8%B3%AA/" style="font-size: 15.06px;">高品質</a> <a href="/tags/%E9%AB%98%E5%A3%93%E7%B7%9A%E5%9C%88-coil/" style="font-size: 14px;">高壓線圈 coil</a>
 
 
                 <footer>
